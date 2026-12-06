@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T08:33:40.574Z"
+    "updatedAt": "2026-12-06T08:39:19.422Z"
   },
   "settings": {
     "theme": "system",
@@ -44,6 +44,23 @@
       "position": 0,
       "createdAt": "2026-12-06T08:30:38.873Z",
       "updatedAt": "2026-12-06T08:33:40.574Z"
+    },
+    {
+      "id": "a034d88d-c61a-492f-9610-9603b985fc69",
+      "title": "apalah",
+      "description": "",
+      "date": "2026-12-06",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": "5b3ffb22-665c-477e-b777-177c08c84ee0",
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 1,
+      "createdAt": "2026-12-06T08:39:19.422Z",
+      "updatedAt": "2026-12-06T08:39:19.422Z"
     }
   ]
 }
