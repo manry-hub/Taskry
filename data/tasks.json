@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T08:43:05.513Z"
+    "updatedAt": "2026-12-06T08:43:12.587Z"
   },
   "settings": {
     "theme": "system",
@@ -71,13 +71,13 @@
       "endTime": null,
       "priority": "none",
       "color": null,
-      "completed": true,
+      "completed": false,
       "listId": null,
       "subtasks": [],
       "recurringRule": null,
       "position": 0,
       "createdAt": "2026-12-06T08:40:03.359Z",
-      "updatedAt": "2026-12-06T08:43:01.737Z"
+      "updatedAt": "2026-12-06T08:43:12.587Z"
     },
     {
       "id": "7ef87d70-6fa9-49be-a7b4-6fafe7bb0bef",
