@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T13:18:32.303Z"
+    "updatedAt": "2026-12-06T13:18:47.175Z"
   },
   "settings": {
     "theme": "system",
@@ -37,15 +37,1145 @@
       "date": "2026-12-06",
       "startTime": null,
       "endTime": null,
-      "priority": "none",
+      "priority": "medium",
       "color": "#3b82f6",
       "completed": false,
       "listId": null,
-      "subtasks": [],
-      "recurringRule": null,
+      "subtasks": [
+        {
+          "id": "d0df1a97-1829-4af4-9aba-06d0e105004f",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:37.875Z",
+          "updatedAt": "2026-12-06T13:18:37.875Z"
+        },
+        {
+          "id": "4fb2b924-1315-4214-a322-16aedbaad65d",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:39.142Z",
+          "updatedAt": "2026-12-06T13:18:39.142Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
       "position": 0,
       "createdAt": "2026-12-06T13:18:32.303Z",
-      "updatedAt": "2026-12-06T13:18:32.303Z"
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "8c10c5b7-dc29-41ef-9e0d-8e32bdf62499",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-07",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "28c0c9be-c281-4314-95e4-82e8733edc13",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "edc0baf8-dc25-48a7-b273-8724e63f5b24",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "fcf30515-01fd-48be-8491-04ca538595d8",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-08",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "b9f263aa-3ee0-480a-9e60-f1e8e2bad408",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "21a6773c-48d3-4c87-b05b-34208644f41e",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "7664c4c0-06e7-4891-908d-63b6d57cf662",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-09",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "fc66c5e0-4487-4f0a-977a-5f1d68b8d5d6",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "0e3ea0af-28e5-416b-88c2-8d797a1e9ef3",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "35de151d-3c05-4961-9684-fd7eec7b7231",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-10",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "d2398c73-f96f-46ed-95c7-0dacdcf8490b",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "1556d720-c89e-4a5b-b766-1930905c66b0",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "9e99bd40-6149-4250-a3cb-c9f9dbaf464c",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-11",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "85eea819-2681-400a-af71-3d03c97ac426",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "dfe8cd1c-dab0-4536-8a2b-17c0da16cc91",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "41e5f2dd-3068-458e-85ce-542abcef2f1e",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-12",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "2eaf269a-57ec-48bb-a433-5aa9fa6a2bfe",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "b84e5f72-b112-4a4f-ae38-753b2d7f9e78",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "620bfcd0-af0b-49cd-8304-6adb7d30d9b7",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-13",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "df424c24-e0d4-4c2c-b0dd-c029f08e0691",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "e2bd3540-c59d-441f-9a11-198331f503fe",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "18ce1459-b79f-415a-bdf7-a8c68ef0c1cf",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-14",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "43e6f12a-c602-4952-a0f8-52c6a25cd88b",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "75b4781d-3640-4f20-8f39-31372e1615c9",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "d7d72b9d-40af-43ee-aaba-08d89cb80259",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-15",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "ebe85560-99a7-4559-9103-102bd6643ad1",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "621e638c-4a3b-47b3-a49c-b9e7a34caf9a",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "dc66c9f5-b3af-4aca-acf9-86c7c20518ed",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-16",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "6c7d3766-a16b-4c36-96ed-2cc20a679901",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "7c401c04-e1ca-4b9b-9978-5b66f21159ea",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "bcd2ae7b-f2b0-4799-a092-836024773475",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-17",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "23cc94cc-4891-4117-81ad-7aca60be741e",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "48faa006-9851-42fe-a3cd-6ae86d3d98b8",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "78706836-3d53-4da2-9608-78bf84b846ff",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-18",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "2cc0b790-903e-45e6-9a09-a7fb94a5cf9f",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "9864b2ca-ea12-47ce-b842-f1af50ddffbf",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "7445a1eb-8813-470e-8c43-3600acce33eb",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-19",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "b93f32b0-dbd0-499e-84e7-bc3254b89669",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "d0ff881c-704a-4d05-9503-36067fc3c039",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "72e898a5-d9a5-46b7-a1f7-c6eeb0b3a5cd",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-20",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "d01fac96-adaa-43d9-a5b3-baf621a637c4",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "4d89115f-0417-4799-9843-3a90a4550aa5",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "33805272-5c65-4cb1-9c81-1a98c6a4c215",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-21",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "859d4447-59de-44e6-a4ad-2cb175595336",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "2bb1a652-f8c2-4dc8-94ea-956bcb811159",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "a3e01446-e012-4c0a-b5c1-b7dcfe037666",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-22",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "e0b42f98-cc2d-4ec6-99ae-3c0b9717ec01",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "eb812aea-0d00-4a7a-85e8-7a4d11d6482f",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "df8c5584-0d81-4907-a779-c6ed84ec05af",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-23",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "176d1dac-21b6-40a3-8780-95a609617e94",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "b673c49e-dcb6-41f3-adde-2c8bcb61f3e8",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "6ec7e5b0-9d08-4781-8808-f8587254a522",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-24",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "24bad7ed-456b-42c3-a9e9-04cfb11c2a6f",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "0ed16f93-610f-4800-b1a2-35fe459c3fcc",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "9bc0944e-8d3e-4ad9-858e-b26f0ec4dac3",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-25",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "ba69dddc-1673-42f8-b516-4d6c709332df",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "3d98fd51-f656-4035-8ca1-0c6834939442",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "b040685b-93df-4ce3-a7b6-a46f7404c5e1",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-26",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "59fc822d-dba9-4c70-b9d1-e2a6dc36a3fa",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "defb3c75-6dbe-48df-a116-f6efe4e6e73e",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "09810da4-4361-42e0-82c4-5daa4434f333",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-27",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "83ab5889-fdbc-47ec-9581-1cb849c544ad",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "9d8aa24a-87b6-4e17-886a-9c7c3e5c9ae9",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "41a31b56-6e1a-4ab9-a0c6-e591464ec107",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-28",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "184a9da2-3fbf-4de3-8cf3-b0fcf53eb3c2",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "ed8f5b70-08fe-4aa0-8b11-c93c28fb2883",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "7df047a5-1ca2-4918-bb13-fcbc3dd72dbd",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-29",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "76d08696-2e1c-415e-ae91-7daddb0c40a9",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "d7280491-3dd2-48f6-9d04-603bc4efb21b",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "a737506a-2a56-4c72-9e62-e9fbd5a66b1a",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-30",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "e08f1059-93be-4efc-b873-d01cafd122e7",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "787ab29e-e684-4466-8cdc-1f26a097dd21",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "dcbb457a-b109-4038-88e9-333ccdf2dc3e",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-31",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "dee026a9-4e3f-4f2b-beed-42763fbf78d4",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "8d77293b-ee14-4840-99a8-70d4714d4205",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "ef31e28f-8132-4ea4-8992-ffe031685bb0",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-01",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "49aeba3a-aacf-460e-a4f7-d0db8f452135",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "e0d2bb3f-7b6f-4d57-92a6-17170ef7780b",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "d2205d12-c6d2-42e2-827b-b24047e8cf4e",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-02",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "dfe8f5d2-3062-4238-aef0-da4f994b32a6",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "f652ce71-c717-43a2-8f7a-9ce99062146c",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "1a271e6e-586c-40f0-82c2-3051c1465c4d",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-03",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "2edfd4fa-47a9-48fe-a31f-2d944312f6fd",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "55b909b8-884d-4cfd-813a-9280ff6e5539",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "a206bc72-75b3-49c6-a42d-5cdf3409e1ad",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-04",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "faeba4c9-b4b8-44f3-b166-307a2dc11c90",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "6c8a1c2a-8b12-46ec-af06-57d63d752f88",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "ae82c865-84bf-4f23-8b53-db24e4b2bbe8",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-05",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "feecb787-5043-4b74-8910-92531a53a7bf",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "be547840-8429-4b20-9891-96190242f173",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
     }
   ],
   "notes": [
