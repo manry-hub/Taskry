@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T08:28:37.822Z"
+    "updatedAt": "2026-12-06T08:28:40.109Z"
   },
   "settings": {
     "theme": "system",
@@ -13,7 +13,7 @@
     "autoMoveOldTasks": false,
     "moveCompletedToBottom": true,
     "moveCompletedSubtasksToBottom": true,
-    "calendarColumns": 7,
+    "calendarColumns": 5,
     "customListColumns": 1
   },
   "lists": [
