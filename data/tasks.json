@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T08:51:26.766Z"
+    "updatedAt": "2026-12-06T08:51:30.498Z"
   },
   "settings": {
     "theme": "system",
@@ -146,6 +146,40 @@
       "position": 0,
       "createdAt": "2026-12-06T08:30:38.873Z",
       "updatedAt": "2026-12-06T08:51:26.766Z"
+    },
+    {
+      "id": "214666b4-8523-46c5-bde8-61aae6dd843e",
+      "title": "asda",
+      "description": "",
+      "date": "2026-12-04",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 1,
+      "createdAt": "2026-12-06T08:51:29.996Z",
+      "updatedAt": "2026-12-06T08:51:29.996Z"
+    },
+    {
+      "id": "9432d357-d376-47b0-928a-f779f7003aac",
+      "title": "adsa",
+      "description": "",
+      "date": "2026-12-04",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 2,
+      "createdAt": "2026-12-06T08:51:30.498Z",
+      "updatedAt": "2026-12-06T08:51:30.498Z"
     }
   ]
 }
