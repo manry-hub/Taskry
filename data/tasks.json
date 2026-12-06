@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T12:45:38.337Z"
+    "updatedAt": "2026-12-06T12:45:58.342Z"
   },
   "settings": {
     "theme": "system",
@@ -31,15 +31,6 @@
   ],
   "tasks": [],
   "notes": [
-    {
-      "id": "bd2b6a63-cde3-48d8-8ecb-e37b7d809798",
-      "title": "Untitled Note",
-      "content": "",
-      "pinned": false,
-      "color": null,
-      "createdAt": "2026-12-06T09:11:35.197Z",
-      "updatedAt": "2026-12-06T09:11:35.197Z"
-    },
     {
       "id": "1cff1338-1216-47e6-bb92-08f0f65c064b",
       "title": "tes",
