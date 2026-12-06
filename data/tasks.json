@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T13:23:46.910Z"
+    "updatedAt": "2026-12-06T13:23:58.990Z"
   },
   "settings": {
     "theme": "system",
@@ -1184,12 +1184,12 @@
       "listId": null,
       "subtasks": [],
       "recurringRule": {
-        "frequency": "weekly",
+        "frequency": "monthly",
         "interval": 1
       },
       "position": 1,
       "createdAt": "2026-12-06T13:23:01.249Z",
-      "updatedAt": "2026-12-06T13:23:46.910Z"
+      "updatedAt": "2026-12-06T13:23:58.990Z"
     },
     {
       "id": "2acf9fe3-049b-436e-a2d3-1901ffd763fa",
