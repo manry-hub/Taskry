@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T08:51:30.498Z"
+    "updatedAt": "2026-12-06T08:51:32.408Z"
   },
   "settings": {
     "theme": "system",
@@ -180,6 +180,57 @@
       "position": 2,
       "createdAt": "2026-12-06T08:51:30.498Z",
       "updatedAt": "2026-12-06T08:51:30.498Z"
+    },
+    {
+      "id": "b06ff0f4-f807-4457-98f3-ae5c1bcc3ab4",
+      "title": "dsasd",
+      "description": "",
+      "date": "2026-12-04",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 3,
+      "createdAt": "2026-12-06T08:51:31.249Z",
+      "updatedAt": "2026-12-06T08:51:31.249Z"
+    },
+    {
+      "id": "bb0c1f06-94b3-4619-a25f-f97f96b4fe78",
+      "title": "asda",
+      "description": "",
+      "date": "2026-12-04",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 4,
+      "createdAt": "2026-12-06T08:51:31.948Z",
+      "updatedAt": "2026-12-06T08:51:31.948Z"
+    },
+    {
+      "id": "db9fb8fc-4d52-4489-bade-fe485eaf1aeb",
+      "title": "asd",
+      "description": "",
+      "date": "2026-12-04",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 5,
+      "createdAt": "2026-12-06T08:51:32.408Z",
+      "updatedAt": "2026-12-06T08:51:32.408Z"
     }
   ]
 }
