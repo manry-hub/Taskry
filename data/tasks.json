@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "createdAt": "2026-12-06T07:17:45.263Z",
+    "updatedAt": "2026-12-06T07:17:45.263Z"
+  },
+  "settings": {
+    "theme": "system",
+    "weekStartsOn": 1,
+    "timeFormat": "24h"
+  },
+  "lists": [],
+  "tasks": []
+}
