@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T13:12:03.600Z"
+    "updatedAt": "2026-12-06T13:12:35.296Z"
   },
   "settings": {
     "theme": "system",
@@ -60,12 +60,12 @@
         }
       ],
       "recurringRule": {
-        "frequency": "daily",
+        "frequency": "weekly",
         "interval": 1
       },
       "position": 0,
       "createdAt": "2026-12-06T13:07:00.138Z",
-      "updatedAt": "2026-12-06T13:12:03.600Z"
+      "updatedAt": "2026-12-06T13:12:35.296Z"
     },
     {
       "id": "d5de238f-7fe3-41c8-85bf-1e74ca7ed79d",
