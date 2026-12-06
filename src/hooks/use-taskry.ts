@@ -8,26 +8,23 @@ import {
   type SyncConflict,
   type SyncStatus,
 } from "@/lib/sync/engine";
-import { reconcileDocuments } from "@/lib/sync/merge";
+import {
+  haveDocumentsEqualContent,
+  reconcileDocuments,
+} from "@/lib/sync/merge";
 import { getTodayIsoDate } from "@/lib/utils/dates";
 import { createNextRecurringTask } from "@/lib/utils/recurrence";
 import { rollOverOldTasks } from "@/lib/utils/settings-effects";
 import { createEmptyTaskryDocument } from "@/lib/validations/taskry";
 import type {
+  Note,
   Task,
   TaskList,
   TaskryDocument,
   TaskrySettings,
 } from "@/types/taskry";
 
-export type WorkspaceView =
-  | "week"
-  | "today"
-  | "upcoming"
-  | "all"
-  | "completed"
-  | "settings"
-  | `list:${string}`;
+export type WorkspaceView = "week" | "today" | "notes" | "settings";
 
 function createId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -55,6 +52,8 @@ export function useTaskry() {
   const shaRef = useRef<string | null>(sha);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSyncingRef = useRef(false);
+  const needsFollowUpSyncRef = useRef(false);
+  const hasUserMutatedRef = useRef(false);
 
   useEffect(() => {
     latestDocRef.current = document;
@@ -62,47 +61,93 @@ export function useTaskry() {
   }, [document, sha]);
 
   const runSync = useCallback(async () => {
-    if (isSyncingRef.current) return;
+    if (isSyncingRef.current) {
+      needsFollowUpSyncRef.current = true;
+      return;
+    }
     isSyncingRef.current = true;
     setSyncStatus("saving");
     setSyncError(null);
 
-    const result = await syncDocumentToRemote(
-      latestDocRef.current,
-      shaRef.current,
-      lastSyncedDocRef.current,
-    );
+    try {
+      while (true) {
+        needsFollowUpSyncRef.current = false;
+        const docToSync = latestDocRef.current;
+        const shaToUse = shaRef.current;
 
-    isSyncingRef.current = false;
+        const result = await syncDocumentToRemote(
+          docToSync,
+          shaToUse,
+          lastSyncedDocRef.current,
+        );
 
-    switch (result.status) {
-      case "saved":
-        lastSyncedDocRef.current = result.document;
-        setDocument(result.document);
-        setSha(result.sha);
-        setHasPendingChanges(false);
-        setSyncStatus("saved");
-        break;
-      case "skipped":
-        setHasPendingChanges(false);
-        setSyncStatus("saved");
-        break;
-      case "offline":
-        setSyncStatus("offline");
-        break;
-      case "conflict":
-        setConflict(result.conflict);
-        setSyncStatus("conflict");
-        break;
-      case "error":
+        const hasNewerLocalEdits = !haveDocumentsEqualContent(
+          latestDocRef.current,
+          docToSync,
+        );
+
+        if (result.status === "saved") {
+          lastSyncedDocRef.current = result.document;
+          shaRef.current = result.sha;
+          setSha(result.sha);
+
+          if (hasNewerLocalEdits || needsFollowUpSyncRef.current) {
+            await saveLocalSyncState({
+              cachedDocument: latestDocRef.current,
+              lastKnownSha: result.sha,
+              hasPendingChanges: true,
+              pendingUpdatedAt: latestDocRef.current.metadata.updatedAt,
+            });
+            setHasPendingChanges(true);
+            continue;
+          }
+
+          if (!haveDocumentsEqualContent(result.document, docToSync)) {
+            latestDocRef.current = result.document;
+            setDocument(result.document);
+          }
+          setHasPendingChanges(false);
+          setSyncStatus("saved");
+          break;
+        }
+
+        if (result.status === "skipped") {
+          if (hasNewerLocalEdits || needsFollowUpSyncRef.current) {
+            continue;
+          }
+          setHasPendingChanges(false);
+          setSyncStatus("saved");
+          break;
+        }
+
+        if (result.status === "offline") {
+          setSyncStatus("offline");
+          break;
+        }
+
+        if (result.status === "conflict") {
+          if (hasNewerLocalEdits || needsFollowUpSyncRef.current) {
+            shaRef.current = result.conflict.remoteSha;
+            setSha(result.conflict.remoteSha);
+            continue;
+          }
+          setConflict(result.conflict);
+          setSyncStatus("conflict");
+          break;
+        }
+
         setSyncError(result.message);
         setSyncStatus("error");
         break;
+      }
+    } finally {
+      isSyncingRef.current = false;
     }
   }, []);
 
   const scheduleMutationSync = useCallback(
     (nextDoc: TaskryDocument) => {
+      hasUserMutatedRef.current = true;
       latestDocRef.current = nextDoc;
       setDocument(nextDoc);
       setHasPendingChanges(true);
@@ -124,7 +169,7 @@ export function useTaskry() {
       }
       debounceTimerRef.current = setTimeout(() => {
         void runSync();
-      }, 800);
+      }, 600);
     },
     [runSync],
   );
@@ -133,6 +178,15 @@ export function useTaskry() {
     let active = true;
     void loadInitialTaskryState().then((initial) => {
       if (!active) return;
+
+      shaRef.current = initial.sha;
+      setSha(initial.sha);
+
+      if (hasUserMutatedRef.current) {
+        void runSync();
+        return;
+      }
+
       let initialDoc = initial.document;
       let shouldSyncInitial = initial.hasPendingChanges;
 
@@ -151,15 +205,14 @@ export function useTaskry() {
         }
       }
 
+      latestDocRef.current = initialDoc;
       setDocument(initialDoc);
-      setSha(initial.sha);
       setHasPendingChanges(shouldSyncInitial);
       setSyncStatus(initial.status);
       if (!shouldSyncInitial && initial.status === "saved") {
         lastSyncedDocRef.current = initialDoc;
       }
       if (shouldSyncInitial && (typeof navigator === "undefined" || navigator.onLine)) {
-        latestDocRef.current = initialDoc;
         void runSync();
       }
     });
@@ -331,6 +384,27 @@ export function useTaskry() {
     [mutateDocument],
   );
 
+  const toggleSubtaskCompleted = useCallback(
+    (taskId: string, subtaskId: string) => {
+      mutateDocument((prev, nowIso) => ({
+        ...prev,
+        tasks: prev.tasks.map((task) => {
+          if (task.id !== taskId) return task;
+          return {
+            ...task,
+            subtasks: task.subtasks.map((sub) =>
+              sub.id === subtaskId
+                ? { ...sub, completed: !sub.completed, updatedAt: nowIso }
+                : sub,
+            ),
+            updatedAt: nowIso,
+          };
+        }),
+      }));
+    },
+    [mutateDocument],
+  );
+
   const moveTaskToDateAndOrder = useCallback(
     (taskId: string, targetDate: string | null, targetIndex?: number) => {
       mutateDocument((prev, nowIso) => {
@@ -439,8 +513,65 @@ export function useTaskry() {
       ...prev,
       lists: [],
       tasks: [],
+      notes: [],
     }));
   }, [mutateDocument]);
+
+  const createNote = useCallback(
+    (input?: { title?: string; content?: string }) => {
+      const id = createId();
+      mutateDocument((prev, nowIso) => {
+        const nextNote: Note = {
+          id,
+          title: input?.title?.trim() || "Untitled Note",
+          content: input?.content ?? "",
+          pinned: false,
+          color: null,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        return { ...prev, notes: [nextNote, ...(prev.notes ?? [])] };
+      });
+      return id;
+    },
+    [mutateDocument],
+  );
+
+  const updateNote = useCallback(
+    (noteId: string, patch: Partial<Note>) => {
+      mutateDocument((prev, nowIso) => ({
+        ...prev,
+        notes: (prev.notes ?? []).map((note) =>
+          note.id === noteId ? { ...note, ...patch, updatedAt: nowIso } : note,
+        ),
+      }));
+    },
+    [mutateDocument],
+  );
+
+  const deleteNote = useCallback(
+    (noteId: string) => {
+      mutateDocument((prev) => ({
+        ...prev,
+        notes: (prev.notes ?? []).filter((note) => note.id !== noteId),
+      }));
+    },
+    [mutateDocument],
+  );
+
+  const toggleNotePinned = useCallback(
+    (noteId: string) => {
+      mutateDocument((prev, nowIso) => ({
+        ...prev,
+        notes: (prev.notes ?? []).map((note) =>
+          note.id === noteId
+            ? { ...note, pinned: !note.pinned, updatedAt: nowIso }
+            : note,
+        ),
+      }));
+    },
+    [mutateDocument],
+  );
 
   const importDocument = useCallback(
     (imported: TaskryDocument, mode: "replace" | "merge") => {
@@ -514,12 +645,17 @@ export function useTaskry() {
     deleteTask,
     duplicateTask,
     toggleTaskCompleted,
+    toggleSubtaskCompleted,
     moveTaskToDateAndOrder,
     createList,
     updateList,
     deleteList,
     updateSettings,
     clearAllData,
+    createNote,
+    updateNote,
+    deleteNote,
+    toggleNotePinned,
     importDocument,
     resolveConflict,
   };

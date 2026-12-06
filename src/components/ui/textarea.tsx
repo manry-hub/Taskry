@@ -1,7 +1,7 @@
-import type { TextareaHTMLAttributes } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/utils";
 
-type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
+type TextareaProps = ComponentPropsWithRef<"textarea">;
 
 /** Accessible multi-line textarea primitive. */
 export function Textarea({ className, ...props }: TextareaProps) {

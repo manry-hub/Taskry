@@ -136,20 +136,6 @@ export function SettingsView({
             />
           }
         />
-        <SettingRow
-          htmlFor="setting-custom-list"
-          label="Custom List"
-          description="Show custom lists in the sidebar and task views."
-          control={
-            <Switch
-              id="setting-custom-list"
-              checked={settings.showCustomLists}
-              onCheckedChange={(checked) =>
-                onUpdateSettings({ showCustomLists: checked })
-              }
-            />
-          }
-        />
       </section>
 
       {/* 2. Behavior */}
@@ -172,17 +158,32 @@ export function SettingsView({
           }
         />
         <SettingRow
-          htmlFor="setting-week-monday"
-          label="The week starts on Monday"
-          description="Toggle off to start the weekly board on Sunday."
+          htmlFor="setting-week-start"
+          label="The week starts on"
+          description="Choose the first day of the weekly planner."
           control={
-            <Switch
-              id="setting-week-monday"
-              checked={settings.weekStartsOn === 1}
-              onCheckedChange={(checked) =>
-                onUpdateSettings({ weekStartsOn: checked ? 1 : 0 })
+            <select
+              id="setting-week-start"
+              value={
+                settings.weekStartsOn === 1
+                  ? "monday"
+                  : settings.weekStartsOn === 0
+                    ? "sunday"
+                    : typeof settings.weekStartsOn === "string"
+                      ? settings.weekStartsOn
+                      : "monday"
               }
-            />
+              onChange={(e) =>
+                onUpdateSettings({
+                  weekStartsOn: e.target.value as "monday" | "sunday" | "today",
+                })
+              }
+              className="h-8 rounded-md border border-input bg-background px-2.5 text-sm"
+            >
+              <option value="monday">Monday</option>
+              <option value="sunday">Sunday</option>
+              <option value="today">Today</option>
+            </select>
           }
         />
         <SettingRow
@@ -269,27 +270,6 @@ export function SettingsView({
               />
               <span className="w-5 text-right text-xs font-medium tabular-nums">
                 {settings.calendarColumns}
-              </span>
-            </div>
-          }
-        />
-        <SettingRow
-          htmlFor="setting-list-cols"
-          label="Custom list columns"
-          description={`${settings.customListColumns} ${settings.customListColumns === 1 ? "column" : "columns"} in list views`}
-          control={
-            <div className="flex items-center gap-2">
-              <Slider
-                id="setting-list-cols"
-                min={1}
-                max={4}
-                value={settings.customListColumns}
-                onValueChange={(value) =>
-                  onUpdateSettings({ customListColumns: value })
-                }
-              />
-              <span className="w-5 text-right text-xs font-medium tabular-nums">
-                {settings.customListColumns}
               </span>
             </div>
           }
