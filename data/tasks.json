@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T12:14:27.231Z"
+    "updatedAt": "2026-12-06T12:27:41.332Z"
   },
   "settings": {
     "theme": "system",
@@ -15,7 +15,7 @@
     "moveCompletedSubtasksToBottom": true,
     "calendarColumns": 4,
     "customListColumns": 1,
-    "pomodoroFocusMinutes": 1,
+    "pomodoroFocusMinutes": 25,
     "pomodoroBreakMinutes": 5
   },
   "lists": [
