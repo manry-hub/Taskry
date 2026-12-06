@@ -2,12 +2,19 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T07:44:12.245Z"
+    "updatedAt": "2026-12-06T08:28:32.263Z"
   },
   "settings": {
     "theme": "system",
     "weekStartsOn": 1,
-    "timeFormat": "24h"
+    "timeFormat": "24h",
+    "showCalendar": true,
+    "showCustomLists": true,
+    "autoMoveOldTasks": false,
+    "moveCompletedToBottom": true,
+    "moveCompletedSubtasksToBottom": true,
+    "calendarColumns": 7,
+    "customListColumns": 3
   },
   "lists": [
     {
