@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T13:09:21.806Z"
+    "updatedAt": "2026-12-06T13:09:55.295Z"
   },
   "settings": {
     "theme": "system",
@@ -34,7 +34,7 @@
       "id": "ad45948e-81fd-4061-a21c-e2e16b7a4357",
       "title": "tes",
       "description": "",
-      "date": "2026-12-06",
+      "date": "2026-12-07",
       "startTime": null,
       "endTime": null,
       "priority": "low",
@@ -65,7 +65,7 @@
       },
       "position": 0,
       "createdAt": "2026-12-06T13:07:00.138Z",
-      "updatedAt": "2026-12-06T13:09:21.806Z"
+      "updatedAt": "2026-12-06T13:09:55.295Z"
     }
   ],
   "notes": [
