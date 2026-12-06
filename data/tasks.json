@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T07:35:41.399Z"
+    "updatedAt": "2026-12-06T07:35:45.374Z"
   },
   "settings": {
     "theme": "system",
@@ -61,6 +61,23 @@
       "position": 2,
       "createdAt": "2026-12-06T07:35:41.399Z",
       "updatedAt": "2026-12-06T07:35:41.399Z"
+    },
+    {
+      "id": "577ae264-1466-4dd0-a761-bb8ddb39bc11",
+      "title": "sasasasasasasasasasasas",
+      "description": "",
+      "date": "2026-12-07",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 3,
+      "createdAt": "2026-12-06T07:35:45.374Z",
+      "updatedAt": "2026-12-06T07:35:45.374Z"
     }
   ]
 }
