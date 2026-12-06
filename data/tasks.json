@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T13:23:13.228Z"
+    "updatedAt": "2026-12-06T13:23:46.910Z"
   },
   "settings": {
     "theme": "system",
@@ -1184,12 +1184,12 @@
       "listId": null,
       "subtasks": [],
       "recurringRule": {
-        "frequency": "daily",
+        "frequency": "weekly",
         "interval": 1
       },
       "position": 1,
       "createdAt": "2026-12-06T13:23:01.249Z",
-      "updatedAt": "2026-12-06T13:23:13.228Z"
+      "updatedAt": "2026-12-06T13:23:46.910Z"
     },
     {
       "id": "2acf9fe3-049b-436e-a2d3-1901ffd763fa",
@@ -1330,6 +1330,86 @@
       "position": 1,
       "createdAt": "2026-12-06T13:23:06.673Z",
       "updatedAt": "2026-12-06T13:23:06.673Z"
+    },
+    {
+      "id": "91f4bd28-3034-49c1-b422-132409abf774",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-20",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:46.910Z",
+      "updatedAt": "2026-12-06T13:23:46.910Z"
+    },
+    {
+      "id": "84a3017f-19e1-4307-ae14-b5b70cf9a25b",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-27",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:46.910Z",
+      "updatedAt": "2026-12-06T13:23:46.910Z"
+    },
+    {
+      "id": "c83b2c88-d7e2-4b1b-9a98-b45093952cea",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-03",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:46.910Z",
+      "updatedAt": "2026-12-06T13:23:46.910Z"
+    },
+    {
+      "id": "c30f5a01-a289-48fe-ba1b-892b891dac46",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-10",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:46.910Z",
+      "updatedAt": "2026-12-06T13:23:46.910Z"
     }
   ],
   "notes": [
