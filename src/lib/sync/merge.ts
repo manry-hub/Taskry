@@ -1,0 +1,119 @@
+import type { Task, TaskList, TaskryDocument } from "@/types/taskry";
+
+export interface ReconciliationResult {
+  mergedDocument: TaskryDocument;
+  hasCollisions: boolean;
+  conflictingTaskIds: string[];
+}
+
+/**
+ * Compares substantive document content (settings, lists, tasks) while ignoring
+ * metadata.updatedAt so no-op edits do not generate unnecessary GitHub commits.
+ */
+export function haveDocumentsEqualContent(
+  a: TaskryDocument,
+  b: TaskryDocument,
+): boolean {
+  return (
+    JSON.stringify({
+      schemaVersion: a.schemaVersion,
+      settings: a.settings,
+      lists: a.lists,
+      tasks: a.tasks,
+    }) ===
+    JSON.stringify({
+      schemaVersion: b.schemaVersion,
+      settings: b.settings,
+      lists: b.lists,
+      tasks: b.tasks,
+    })
+  );
+}
+
+function mergeListsById(localLists: TaskList[], remoteLists: TaskList[]): TaskList[] {
+  const map = new Map<string, TaskList>();
+  for (const list of remoteLists) {
+    map.set(list.id, list);
+  }
+  for (const localList of localLists) {
+    const remoteList = map.get(localList.id);
+    if (!remoteList || localList.updatedAt >= remoteList.updatedAt) {
+      map.set(localList.id, localList);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => a.position - b.position);
+}
+
+/**
+ * Reconciles a local TaskryDocument against a newer remote document after HTTP 409.
+ * Non-conflicting tasks (added or edited on only one side) are auto-merged.
+ * When the same task ID was modified differently on both sides, it is flagged in
+ * conflictingTaskIds so the UI can prompt "Keep Local / Use Remote".
+ */
+export function reconcileDocuments(
+  localDoc: TaskryDocument,
+  remoteDoc: TaskryDocument,
+): ReconciliationResult {
+  const remoteTasks = new Map<string, Task>();
+  for (const task of remoteDoc.tasks) {
+    remoteTasks.set(task.id, task);
+  }
+
+  const localTasks = new Map<string, Task>();
+  for (const task of localDoc.tasks) {
+    localTasks.set(task.id, task);
+  }
+
+  const mergedTasks: Task[] = [];
+  const conflictingTaskIds: string[] = [];
+
+  for (const localTask of localDoc.tasks) {
+    const remoteTask = remoteTasks.get(localTask.id);
+    if (!remoteTask) {
+      mergedTasks.push(localTask);
+      continue;
+    }
+
+    if (JSON.stringify(localTask) === JSON.stringify(remoteTask)) {
+      mergedTasks.push(remoteTask);
+      continue;
+    }
+
+    conflictingTaskIds.push(localTask.id);
+    mergedTasks.push(
+      localTask.updatedAt >= remoteTask.updatedAt ? localTask : remoteTask,
+    );
+  }
+
+  for (const remoteTask of remoteDoc.tasks) {
+    if (!localTasks.has(remoteTask.id)) {
+      mergedTasks.push(remoteTask);
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  const mergedSettings =
+    localDoc.metadata.updatedAt >= remoteDoc.metadata.updatedAt
+      ? localDoc.settings
+      : remoteDoc.settings;
+
+  const mergedDocument: TaskryDocument = {
+    schemaVersion: 1,
+    metadata: {
+      createdAt:
+        remoteDoc.metadata.createdAt <= localDoc.metadata.createdAt
+          ? remoteDoc.metadata.createdAt
+          : localDoc.metadata.createdAt,
+      updatedAt: nowIso,
+    },
+    settings: mergedSettings,
+    lists: mergeListsById(localDoc.lists, remoteDoc.lists),
+    tasks: mergedTasks,
+  };
+
+  return {
+    mergedDocument,
+    hasCollisions: conflictingTaskIds.length > 0,
+    conflictingTaskIds,
+  };
+}
