@@ -1,0 +1,79 @@
+export type TaskPriority = "none" | "low" | "medium" | "high";
+
+export type RecurrenceFrequency =
+  | "daily"
+  | "weekly"
+  | "monthly"
+  | "weekdays"
+  | "custom";
+
+export interface RecurringRule {
+  frequency: RecurrenceFrequency;
+  interval: number;
+  daysOfWeek?: number[];
+  endDate?: string | null;
+}
+
+export interface Subtask {
+  id: string;
+  title: string;
+  completed: boolean;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  description: string;
+  date: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  priority: TaskPriority;
+  color: string | null;
+  completed: boolean;
+  listId: string | null;
+  subtasks: Subtask[];
+  recurringRule: RecurringRule | null;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TaskList {
+  id: string;
+  name: string;
+  color: string;
+  icon: string | null;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ThemePreference = "system" | "light" | "dark";
+export type TimeFormat = "12h" | "24h";
+
+export interface TaskrySettings {
+  theme: ThemePreference;
+  weekStartsOn: number;
+  timeFormat: TimeFormat;
+}
+
+export interface TaskryMetadata {
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TaskryDocument {
+  schemaVersion: 1;
+  metadata: TaskryMetadata;
+  settings: TaskrySettings;
+  lists: TaskList[];
+  tasks: Task[];
+}
+
+export interface TasksApiPayload {
+  document: TaskryDocument;
+  sha: string;
+}

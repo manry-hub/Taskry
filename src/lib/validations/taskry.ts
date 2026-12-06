@@ -1,0 +1,101 @@
+import { z } from "zod";
+import type { TaskryDocument } from "@/types/taskry";
+
+const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const taskPrioritySchema = z.enum(["none", "low", "medium", "high"]);
+
+export const recurrenceFrequencySchema = z.enum([
+  "daily",
+  "weekly",
+  "monthly",
+  "weekdays",
+  "custom",
+]);
+
+export const recurringRuleSchema = z.object({
+  frequency: recurrenceFrequencySchema,
+  interval: z.number().int().min(1).max(365).default(1),
+  daysOfWeek: z.array(z.number().int().min(0).max(6)).optional(),
+  endDate: z.string().regex(isoDateRegex).nullable().optional(),
+});
+
+export const subtaskSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1).max(300),
+  completed: z.boolean(),
+  position: z.number(),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+
+export const taskSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1).max(500),
+  description: z.string().max(20000).default(""),
+  date: z.string().regex(isoDateRegex).nullable(),
+  startTime: z.string().regex(timeRegex).nullable(),
+  endTime: z.string().regex(timeRegex).nullable(),
+  priority: taskPrioritySchema,
+  color: z.string().max(64).nullable(),
+  completed: z.boolean(),
+  listId: z.string().min(1).nullable(),
+  subtasks: z.array(subtaskSchema),
+  recurringRule: recurringRuleSchema.nullable(),
+  position: z.number(),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+
+export const taskListSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).max(100),
+  color: z.string().min(1).max(64),
+  icon: z.string().max(64).nullable(),
+  position: z.number(),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+
+export const taskrySettingsSchema = z.object({
+  theme: z.enum(["system", "light", "dark"]),
+  weekStartsOn: z.number().int().min(0).max(6),
+  timeFormat: z.enum(["12h", "24h"]),
+});
+
+export const taskryDocumentSchema = z.object({
+  schemaVersion: z.literal(1),
+  metadata: z.object({
+    createdAt: z.string().min(1),
+    updatedAt: z.string().min(1),
+  }),
+  settings: taskrySettingsSchema,
+  lists: z.array(taskListSchema),
+  tasks: z.array(taskSchema),
+});
+
+export const putTasksRequestSchema = z.object({
+  document: taskryDocumentSchema,
+  sha: z.string().min(1),
+});
+
+/** Creates a valid empty schemaVersion 1 TaskryDocument for initial seeding. */
+export function createEmptyTaskryDocument(
+  nowIso: string = new Date().toISOString(),
+): TaskryDocument {
+  return {
+    schemaVersion: 1,
+    metadata: {
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    settings: {
+      theme: "system",
+      weekStartsOn: 1,
+      timeFormat: "24h",
+    },
+    lists: [],
+    tasks: [],
+  };
+}
