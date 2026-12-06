@@ -12,11 +12,13 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { Task, TaskList } from "@/types/taskry";
+import { formatTaskTime } from "@/lib/utils/settings-effects";
+import type { Task, TaskList, TimeFormat } from "@/types/taskry";
 
 interface TaskCardProps {
   task: Task;
   list?: TaskList;
+  timeFormat?: TimeFormat;
   sortable?: boolean;
   onToggleComplete: (taskId: string) => void;
   onEdit: (task: Task) => void;
@@ -35,6 +37,7 @@ const PRIORITY_STYLES: Record<Task["priority"], string> = {
 export function TaskCard({
   task,
   list,
+  timeFormat = "24h",
   sortable = false,
   onToggleComplete,
   onEdit,
@@ -135,8 +138,8 @@ export function TaskCard({
             {task.startTime ? (
               <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                 <Clock className="h-3 w-3" />
-                {task.startTime}
-                {task.endTime ? `–${task.endTime}` : ""}
+                {formatTaskTime(task.startTime, timeFormat)}
+                {task.endTime ? `–${formatTaskTime(task.endTime, timeFormat)}` : ""}
               </span>
             ) : null}
 

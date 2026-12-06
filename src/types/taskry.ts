@@ -58,6 +58,13 @@ export interface TaskrySettings {
   theme: ThemePreference;
   weekStartsOn: number;
   timeFormat: TimeFormat;
+  showCalendar: boolean;
+  showCustomLists: boolean;
+  autoMoveOldTasks: boolean;
+  moveCompletedToBottom: boolean;
+  moveCompletedSubtasksToBottom: boolean;
+  calendarColumns: number;
+  customListColumns: number;
 }
 
 export interface TaskryMetadata {

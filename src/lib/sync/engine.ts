@@ -6,7 +6,10 @@ import {
   haveDocumentsEqualContent,
   reconcileDocuments,
 } from "@/lib/sync/merge";
-import { createEmptyTaskryDocument } from "@/lib/validations/taskry";
+import {
+  createEmptyTaskryDocument,
+  taskryDocumentSchema,
+} from "@/lib/validations/taskry";
 import type { TaskryDocument, TasksApiPayload } from "@/types/taskry";
 
 export type SyncStatus =
@@ -61,10 +64,11 @@ export async function loadInitialTaskryState(): Promise<{
     }
 
     const remote = (await response.json()) as TasksApiPayload;
+    const normalizedRemoteDoc = taskryDocumentSchema.parse(remote.document);
 
     if (localState.hasPendingChanges && localState.cachedDocument) {
       return {
-        document: localState.cachedDocument,
+        document: taskryDocumentSchema.parse(localState.cachedDocument),
         sha: remote.sha,
         status: "idle",
         hasPendingChanges: true,
@@ -72,14 +76,14 @@ export async function loadInitialTaskryState(): Promise<{
     }
 
     await saveLocalSyncState({
-      cachedDocument: remote.document,
+      cachedDocument: normalizedRemoteDoc,
       lastKnownSha: remote.sha,
       hasPendingChanges: false,
       pendingUpdatedAt: null,
     });
 
     return {
-      document: remote.document,
+      document: normalizedRemoteDoc,
       sha: remote.sha,
       status: "saved",
       hasPendingChanges: false,

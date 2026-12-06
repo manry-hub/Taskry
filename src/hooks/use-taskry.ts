@@ -11,6 +11,7 @@ import {
 import { reconcileDocuments } from "@/lib/sync/merge";
 import { getTodayIsoDate } from "@/lib/utils/dates";
 import { createNextRecurringTask } from "@/lib/utils/recurrence";
+import { rollOverOldTasks } from "@/lib/utils/settings-effects";
 import { createEmptyTaskryDocument } from "@/lib/validations/taskry";
 import type {
   Task,
@@ -132,14 +133,33 @@ export function useTaskry() {
     let active = true;
     void loadInitialTaskryState().then((initial) => {
       if (!active) return;
-      setDocument(initial.document);
-      setSha(initial.sha);
-      setHasPendingChanges(initial.hasPendingChanges);
-      setSyncStatus(initial.status);
-      if (!initial.hasPendingChanges && initial.status === "saved") {
-        lastSyncedDocRef.current = initial.document;
+      let initialDoc = initial.document;
+      let shouldSyncInitial = initial.hasPendingChanges;
+
+      if (initialDoc.settings.autoMoveOldTasks) {
+        const rolled = rollOverOldTasks(initialDoc.tasks, getTodayIsoDate());
+        if (rolled.changed) {
+          initialDoc = {
+            ...initialDoc,
+            tasks: rolled.tasks,
+            metadata: {
+              ...initialDoc.metadata,
+              updatedAt: new Date().toISOString(),
+            },
+          };
+          shouldSyncInitial = true;
+        }
       }
-      if (initial.hasPendingChanges && (typeof navigator === "undefined" || navigator.onLine)) {
+
+      setDocument(initialDoc);
+      setSha(initial.sha);
+      setHasPendingChanges(shouldSyncInitial);
+      setSyncStatus(initial.status);
+      if (!shouldSyncInitial && initial.status === "saved") {
+        lastSyncedDocRef.current = initialDoc;
+      }
+      if (shouldSyncInitial && (typeof navigator === "undefined" || navigator.onLine)) {
+        latestDocRef.current = initialDoc;
         void runSync();
       }
     });
@@ -395,13 +415,32 @@ export function useTaskry() {
 
   const updateSettings = useCallback(
     (patch: Partial<TaskrySettings>) => {
-      mutateDocument((prev) => ({
-        ...prev,
-        settings: { ...prev.settings, ...patch },
-      }));
+      mutateDocument((prev, nowIso) => {
+        const nextSettings = { ...prev.settings, ...patch };
+        let nextTasks = prev.tasks;
+        if (patch.autoMoveOldTasks === true) {
+          const rolled = rollOverOldTasks(prev.tasks, getTodayIsoDate(), nowIso);
+          if (rolled.changed) {
+            nextTasks = rolled.tasks;
+          }
+        }
+        return {
+          ...prev,
+          settings: nextSettings,
+          tasks: nextTasks,
+        };
+      });
     },
     [mutateDocument],
   );
+
+  const clearAllData = useCallback(() => {
+    mutateDocument((prev) => ({
+      ...prev,
+      lists: [],
+      tasks: [],
+    }));
+  }, [mutateDocument]);
 
   const importDocument = useCallback(
     (imported: TaskryDocument, mode: "replace" | "merge") => {
@@ -480,6 +519,7 @@ export function useTaskry() {
     updateList,
     deleteList,
     updateSettings,
+    clearAllData,
     importDocument,
     resolveConflict,
   };

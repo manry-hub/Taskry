@@ -57,6 +57,7 @@ export function TaskryWorkspace() {
     createList,
     deleteList,
     updateSettings,
+    clearAllData,
     importDocument,
     resolveConflict,
   } = useTaskry();
@@ -107,12 +108,21 @@ export function TaskryWorkspace() {
       ? (document.tasks.find((t) => t.id === editingTaskId) ?? null)
       : null;
 
+  const effectiveView: WorkspaceView =
+    activeView === "week" && !document.settings.showCalendar
+      ? "today"
+      : activeView.startsWith("list:") && !document.settings.showCustomLists
+        ? "today"
+        : activeView;
+
   const navItems: Array<{
     id: WorkspaceView;
     label: string;
     icon: typeof CalendarDays;
   }> = [
-    { id: "week", label: "My Week", icon: CalendarDays },
+    ...(document.settings.showCalendar
+      ? [{ id: "week" as const, label: "My Week", icon: CalendarDays }]
+      : []),
     { id: "today", label: "Today", icon: Calendar },
     { id: "upcoming", label: "Upcoming", icon: ListTodo },
     { id: "all", label: "All Tasks", icon: SlidersHorizontal },
@@ -186,7 +196,7 @@ export function TaskryWorkspace() {
         <nav aria-label="Primary" className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = activeView === item.id;
+            const active = effectiveView === item.id;
             return (
               <button
                 key={item.id}
@@ -209,50 +219,52 @@ export function TaskryWorkspace() {
           })}
         </nav>
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between px-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Lists
-            </span>
-            <button
-              type="button"
-              onClick={() => setListManagerOpen(true)}
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              Manage
-            </button>
+        {document.settings.showCustomLists ? (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between px-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Lists
+              </span>
+              <button
+                type="button"
+                onClick={() => setListManagerOpen(true)}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
+                Manage
+              </button>
+            </div>
+            {document.lists.length === 0 ? (
+              <p className="px-2 text-xs text-muted-foreground">No lists yet</p>
+            ) : (
+              document.lists.map((list) => {
+                const viewKey: WorkspaceView = `list:${list.id}`;
+                const active = effectiveView === viewKey;
+                return (
+                  <button
+                    key={list.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveView(viewKey);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={cn(
+                      "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors",
+                      active
+                        ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
+                    )}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: list.color }}
+                    />
+                    <span className="truncate">{list.name}</span>
+                  </button>
+                );
+              })
+            )}
           </div>
-          {document.lists.length === 0 ? (
-            <p className="px-2 text-xs text-muted-foreground">No lists yet</p>
-          ) : (
-            document.lists.map((list) => {
-              const viewKey: WorkspaceView = `list:${list.id}`;
-              const active = activeView === viewKey;
-              return (
-                <button
-                  key={list.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveView(viewKey);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={cn(
-                    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors",
-                    active
-                      ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
-                  )}
-                >
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: list.color }}
-                  />
-                  <span className="truncate">{list.name}</span>
-                </button>
-              );
-            })
-          )}
-        </div>
+        ) : null}
       </div>
 
       <button
@@ -275,22 +287,26 @@ export function TaskryWorkspace() {
   );
 
   const renderMainContent = () => {
-    if (activeView === "settings") {
+    if (effectiveView === "settings") {
       return (
         <SettingsView
           document={document}
           onUpdateSettings={updateSettings}
           onImportDocument={importDocument}
+          onClearData={clearAllData}
         />
       );
     }
 
-    if (activeView === "week") {
+    if (effectiveView === "week") {
       return (
         <WeeklyBoard
           weekDays={weekDays}
           tasks={filteredTasks}
           lists={document.lists}
+          calendarColumns={document.settings.calendarColumns}
+          moveCompletedToBottom={document.settings.moveCompletedToBottom}
+          timeFormat={document.settings.timeFormat}
           onCreateTask={createTask}
           onToggleComplete={toggleTaskCompleted}
           onEditTask={(t) => setEditingTaskId(t.id)}
@@ -301,12 +317,15 @@ export function TaskryWorkspace() {
       );
     }
 
-    if (activeView === "today") {
+    if (effectiveView === "today") {
       return (
         <TaskListView
           title="Today"
           tasks={filteredTasks.filter((t) => t.date === todayIso)}
           lists={document.lists}
+          listColumns={document.settings.customListColumns}
+          moveCompletedToBottom={document.settings.moveCompletedToBottom}
+          timeFormat={document.settings.timeFormat}
           onCreateTask={createTask}
           onToggleComplete={toggleTaskCompleted}
           onEditTask={(t) => setEditingTaskId(t.id)}
@@ -316,7 +335,7 @@ export function TaskryWorkspace() {
       );
     }
 
-    if (activeView === "upcoming") {
+    if (effectiveView === "upcoming") {
       return (
         <TaskListView
           title="Upcoming"
@@ -324,6 +343,9 @@ export function TaskryWorkspace() {
             .filter((t) => !t.completed && t.date && t.date >= todayIso)
             .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))}
           lists={document.lists}
+          listColumns={document.settings.customListColumns}
+          moveCompletedToBottom={document.settings.moveCompletedToBottom}
+          timeFormat={document.settings.timeFormat}
           onCreateTask={createTask}
           onToggleComplete={toggleTaskCompleted}
           onEditTask={(t) => setEditingTaskId(t.id)}
@@ -333,12 +355,15 @@ export function TaskryWorkspace() {
       );
     }
 
-    if (activeView === "completed") {
+    if (effectiveView === "completed") {
       return (
         <TaskListView
           title="Completed"
           tasks={filteredTasks.filter((t) => t.completed)}
           lists={document.lists}
+          listColumns={document.settings.customListColumns}
+          moveCompletedToBottom={document.settings.moveCompletedToBottom}
+          timeFormat={document.settings.timeFormat}
           onCreateTask={createTask}
           onToggleComplete={toggleTaskCompleted}
           onEditTask={(t) => setEditingTaskId(t.id)}
@@ -348,8 +373,8 @@ export function TaskryWorkspace() {
       );
     }
 
-    if (activeView.startsWith("list:")) {
-      const targetListId = activeView.replace("list:", "");
+    if (effectiveView.startsWith("list:")) {
+      const targetListId = effectiveView.replace("list:", "");
       const targetList = document.lists.find((l) => l.id === targetListId);
       return (
         <TaskListView
@@ -357,6 +382,9 @@ export function TaskryWorkspace() {
           tasks={filteredTasks.filter((t) => t.listId === targetListId)}
           lists={document.lists}
           defaultListId={targetListId}
+          listColumns={document.settings.customListColumns}
+          moveCompletedToBottom={document.settings.moveCompletedToBottom}
+          timeFormat={document.settings.timeFormat}
           onCreateTask={createTask}
           onToggleComplete={toggleTaskCompleted}
           onEditTask={(t) => setEditingTaskId(t.id)}
@@ -371,6 +399,9 @@ export function TaskryWorkspace() {
         title="All Tasks"
         tasks={filteredTasks}
         lists={document.lists}
+        listColumns={document.settings.customListColumns}
+        moveCompletedToBottom={document.settings.moveCompletedToBottom}
+        timeFormat={document.settings.timeFormat}
         onCreateTask={createTask}
         onToggleComplete={toggleTaskCompleted}
         onEditTask={(t) => setEditingTaskId(t.id)}
@@ -416,7 +447,7 @@ export function TaskryWorkspace() {
                 <Menu className="h-4 w-4" />
               </Button>
 
-              {activeView === "week" ? (
+              {effectiveView === "week" ? (
                 <div className="flex items-center gap-1.5">
                   <Button
                     type="button"
@@ -475,7 +506,7 @@ export function TaskryWorkspace() {
             </div>
           </div>
 
-          {activeView !== "settings" ? (
+          {effectiveView !== "settings" ? (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-4 py-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative w-44 sm:w-56">
@@ -565,6 +596,9 @@ export function TaskryWorkspace() {
       <TaskEditorDialog
         task={editingTask}
         lists={document.lists}
+        moveCompletedSubtasksToBottom={
+          document.settings.moveCompletedSubtasksToBottom
+        }
         onClose={() => setEditingTaskId(null)}
         onSave={updateTask}
         onDelete={deleteTask}
