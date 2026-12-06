@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T09:25:42.325Z"
+    "updatedAt": "2026-12-06T09:25:48.041Z"
   },
   "settings": {
     "theme": "system",
@@ -102,7 +102,7 @@
       "description": "",
       "date": "2026-12-06",
       "startTime": "21:12",
-      "endTime": "19:22",
+      "endTime": null,
       "priority": "medium",
       "color": "#f59e0b",
       "completed": false,
@@ -128,7 +128,7 @@
       "recurringRule": null,
       "position": 0,
       "createdAt": "2026-12-06T08:30:38.873Z",
-      "updatedAt": "2026-12-06T09:25:42.325Z"
+      "updatedAt": "2026-12-06T09:25:48.041Z"
     }
   ],
   "notes": [
