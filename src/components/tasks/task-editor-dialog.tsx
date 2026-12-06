@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { sortSubtasksWithCompletedLast } from "@/lib/utils/settings-effects";
 import type {
   RecurrenceFrequency,
   Subtask,
@@ -20,6 +21,7 @@ import type {
 interface TaskEditorDialogProps {
   task: Task | null;
   lists: TaskList[];
+  moveCompletedSubtasksToBottom?: boolean;
   onClose: () => void;
   onSave: (taskId: string, patch: Partial<Task>) => void;
   onDelete: (taskId: string) => void;
@@ -29,6 +31,7 @@ interface TaskEditorDialogProps {
 export function TaskEditorDialog({
   task,
   lists,
+  moveCompletedSubtasksToBottom = true,
   onClose,
   onSave,
   onDelete,
@@ -40,6 +43,7 @@ export function TaskEditorDialog({
       key={task.id}
       task={task}
       lists={lists}
+      moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
       onClose={onClose}
       onSave={onSave}
       onDelete={onDelete}
@@ -50,12 +54,14 @@ export function TaskEditorDialog({
 function TaskEditorDialogInner({
   task,
   lists,
+  moveCompletedSubtasksToBottom,
   onClose,
   onSave,
   onDelete,
 }: {
   task: Task;
   lists: TaskList[];
+  moveCompletedSubtasksToBottom: boolean;
   onClose: () => void;
   onSave: (taskId: string, patch: Partial<Task>) => void;
   onDelete: (taskId: string) => void;
@@ -304,7 +310,10 @@ function TaskEditorDialogInner({
             Subtasks ({subtasks.filter((s) => s.completed).length}/{subtasks.length})
           </label>
           <div className="space-y-1.5">
-            {subtasks.map((sub) => (
+            {sortSubtasksWithCompletedLast(
+              subtasks,
+              moveCompletedSubtasksToBottom,
+            ).map((sub) => (
               <div
                 key={sub.id}
                 className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5"
