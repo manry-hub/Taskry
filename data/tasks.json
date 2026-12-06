@@ -2,14 +2,24 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T07:38:02.921Z"
+    "updatedAt": "2026-12-06T07:38:18.241Z"
   },
   "settings": {
     "theme": "system",
     "weekStartsOn": 1,
     "timeFormat": "24h"
   },
-  "lists": [],
+  "lists": [
+    {
+      "id": "5b3ffb22-665c-477e-b777-177c08c84ee0",
+      "name": "tes",
+      "color": "#3b82f6",
+      "icon": null,
+      "position": 0,
+      "createdAt": "2026-12-06T07:38:18.241Z",
+      "updatedAt": "2026-12-06T07:38:18.241Z"
+    }
+  ],
   "tasks": [
     {
       "id": "5ff76ca3-e509-4fa6-b91a-7208067760c0",
