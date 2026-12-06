@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T09:25:48.041Z"
+    "updatedAt": "2026-12-06T09:26:22.709Z"
   },
   "settings": {
     "theme": "system",
@@ -129,6 +129,40 @@
       "position": 0,
       "createdAt": "2026-12-06T08:30:38.873Z",
       "updatedAt": "2026-12-06T09:25:48.041Z"
+    },
+    {
+      "id": "e2a713ad-6454-4199-91ae-37f4e1c7bd15",
+      "title": "sajkbask askjnkajsn anskjaks askjajs aksjbkabs akjsbkjabs askjbaksb (Copy)",
+      "description": "",
+      "date": "2026-12-06",
+      "startTime": "21:12",
+      "endTime": null,
+      "priority": "medium",
+      "color": "#f59e0b",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "1df4123d-7c77-4ba6-9d71-e550ee99d815",
+          "title": "sjas",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T09:26:22.709Z",
+          "updatedAt": "2026-12-06T09:26:22.709Z"
+        },
+        {
+          "id": "1d634fa5-0e99-4a74-b3bd-f54fa87233d7",
+          "title": "asjnjnas",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T09:26:22.709Z",
+          "updatedAt": "2026-12-06T09:26:22.709Z"
+        }
+      ],
+      "recurringRule": null,
+      "position": 5,
+      "createdAt": "2026-12-06T09:26:22.709Z",
+      "updatedAt": "2026-12-06T09:26:22.709Z"
     }
   ],
   "notes": [
