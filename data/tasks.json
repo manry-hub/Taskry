@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T09:17:03.460Z"
+    "updatedAt": "2026-12-06T09:17:05.473Z"
   },
   "settings": {
     "theme": "system",
@@ -80,23 +80,6 @@
       "updatedAt": "2026-12-06T08:49:52.760Z"
     },
     {
-      "id": "65bba616-5a81-4a75-a91f-75ef7e590e55",
-      "title": "q",
-      "description": "",
-      "date": "2026-12-06",
-      "startTime": null,
-      "endTime": null,
-      "priority": "none",
-      "color": null,
-      "completed": false,
-      "listId": null,
-      "subtasks": [],
-      "recurringRule": null,
-      "position": 2,
-      "createdAt": "2026-12-06T08:40:04.177Z",
-      "updatedAt": "2026-12-06T08:49:46.329Z"
-    },
-    {
       "id": "c3256459-9c40-4b62-929c-8590da174c00",
       "title": "e",
       "description": "",
@@ -129,6 +112,23 @@
       "position": 0,
       "createdAt": "2026-12-06T08:39:19.422Z",
       "updatedAt": "2026-12-06T09:17:03.460Z"
+    },
+    {
+      "id": "65bba616-5a81-4a75-a91f-75ef7e590e55",
+      "title": "q",
+      "description": "",
+      "date": "2026-12-08",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 0,
+      "createdAt": "2026-12-06T08:40:04.177Z",
+      "updatedAt": "2026-12-06T09:17:05.473Z"
     }
   ],
   "notes": [
