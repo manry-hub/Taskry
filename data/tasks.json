@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T08:30:38.873Z"
+    "updatedAt": "2026-12-06T08:30:50.108Z"
   },
   "settings": {
     "theme": "system",
@@ -58,7 +58,7 @@
       "id": "63ef53a1-0a85-4b25-b113-f238a955fc91",
       "title": "sajkbask askjnkajsn anskjaks askjajs aksjbkabs akjsbkjabs askjbaksb",
       "description": "",
-      "date": "2026-11-30",
+      "date": "2026-12-01",
       "startTime": null,
       "endTime": null,
       "priority": "none",
@@ -69,7 +69,7 @@
       "recurringRule": null,
       "position": 0,
       "createdAt": "2026-12-06T08:30:38.873Z",
-      "updatedAt": "2026-12-06T08:30:38.873Z"
+      "updatedAt": "2026-12-06T08:30:50.108Z"
     }
   ]
 }
