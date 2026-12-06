@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T07:34:54.243Z"
+    "updatedAt": "2026-12-06T07:34:57.805Z"
   },
   "settings": {
     "theme": "system",
@@ -27,6 +27,23 @@
       "position": 0,
       "createdAt": "2026-12-06T07:34:44.493Z",
       "updatedAt": "2026-12-06T07:34:44.493Z"
+    },
+    {
+      "id": "3c473c2a-a011-45dc-9c0e-bc28d973955e",
+      "title": "tes (Copy)",
+      "description": "",
+      "date": "2026-12-07",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": null,
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 1,
+      "createdAt": "2026-12-06T07:34:57.805Z",
+      "updatedAt": "2026-12-06T07:34:57.805Z"
     }
   ]
 }
