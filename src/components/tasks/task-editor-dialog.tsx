@@ -14,13 +14,22 @@ import type {
   RecurrenceFrequency,
   Subtask,
   Task,
-  TaskList,
   TaskPriority,
+  TimeFormat,
 } from "@/types/taskry";
+
+const ACCENT_COLOR_PRESETS = [
+  { label: "Blue", value: "#3b82f6" },
+  { label: "Emerald", value: "#10b981" },
+  { label: "Amber", value: "#f59e0b" },
+  { label: "Violet", value: "#8b5cf6" },
+  { label: "Rose", value: "#f43f5e" },
+  { label: "Cyan", value: "#06b6d4" },
+];
 
 interface TaskEditorDialogProps {
   task: Task | null;
-  lists: TaskList[];
+  timeFormat?: TimeFormat;
   moveCompletedSubtasksToBottom?: boolean;
   onClose: () => void;
   onSave: (taskId: string, patch: Partial<Task>) => void;
@@ -30,7 +39,7 @@ interface TaskEditorDialogProps {
 /** Modal editor for full task details, Markdown notes, recurrence, and subtasks. */
 export function TaskEditorDialog({
   task,
-  lists,
+  timeFormat = "24h",
   moveCompletedSubtasksToBottom = true,
   onClose,
   onSave,
@@ -42,7 +51,7 @@ export function TaskEditorDialog({
     <TaskEditorDialogInner
       key={task.id}
       task={task}
-      lists={lists}
+      timeFormat={timeFormat}
       moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
       onClose={onClose}
       onSave={onSave}
@@ -53,14 +62,14 @@ export function TaskEditorDialog({
 
 function TaskEditorDialogInner({
   task,
-  lists,
+  timeFormat,
   moveCompletedSubtasksToBottom,
   onClose,
   onSave,
   onDelete,
 }: {
   task: Task;
-  lists: TaskList[];
+  timeFormat: TimeFormat;
   moveCompletedSubtasksToBottom: boolean;
   onClose: () => void;
   onSave: (taskId: string, patch: Partial<Task>) => void;
@@ -73,7 +82,6 @@ function TaskEditorDialogInner({
   const [startTime, setStartTime] = useState(task.startTime ?? "");
   const [endTime, setEndTime] = useState(task.endTime ?? "");
   const [priority, setPriority] = useState<TaskPriority>(task.priority);
-  const [listId, setListId] = useState(task.listId ?? "");
   const [color, setColor] = useState(task.color ?? "");
   const [frequency, setFrequency] = useState<RecurrenceFrequency | "none">(
     task.recurringRule?.frequency ?? "none",
@@ -130,7 +138,6 @@ function TaskEditorDialogInner({
       startTime: startTime || null,
       endTime: endTime || null,
       priority,
-      listId: listId || null,
       color: color.trim() || null,
       recurringRule:
         frequency === "none"
@@ -171,27 +178,51 @@ function TaskEditorDialogInner({
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Start Time
+              Start Time {timeFormat === "24h" ? "(24h)" : ""}
             </label>
-            <Input
-              type="time"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-            />
+            {timeFormat === "24h" ? (
+              <Input
+                type="text"
+                inputMode="numeric"
+                maxLength={5}
+                pattern="^([01]\d|2[0-3]):[0-5]\d$"
+                placeholder="HH:mm (e.g. 14:30)"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+              />
+            ) : (
+              <Input
+                type="time"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+              />
+            )}
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              End Time
+              End Time {timeFormat === "24h" ? "(24h)" : ""}
             </label>
-            <Input
-              type="time"
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-            />
+            {timeFormat === "24h" ? (
+              <Input
+                type="text"
+                inputMode="numeric"
+                maxLength={5}
+                pattern="^([01]\d|2[0-3]):[0-5]\d$"
+                placeholder="HH:mm (e.g. 16:00)"
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+              />
+            ) : (
+              <Input
+                type="time"
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+              />
+            )}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-muted-foreground">
               Priority
@@ -209,31 +240,45 @@ function TaskEditorDialogInner({
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              List
-            </label>
-            <select
-              value={listId}
-              onChange={(e) => setListId(e.target.value)}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="">No list</option>
-              {lists.map((list) => (
-                <option key={list.id} value={list.id}>
-                  {list.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
               Accent Color
             </label>
-            <Input
-              type="text"
-              placeholder="#3b82f6"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-            />
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <button
+                type="button"
+                aria-label="No accent color"
+                onClick={() => setColor("")}
+                className={cn(
+                  "h-6 rounded-md border px-2 text-[11px] font-medium transition-colors",
+                  !color
+                    ? "border-primary bg-accent text-accent-foreground"
+                    : "border-border text-muted-foreground hover:bg-accent/50",
+                )}
+              >
+                None
+              </button>
+              {ACCENT_COLOR_PRESETS.map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  aria-label={`Accent color ${preset.label}`}
+                  onClick={() => setColor(preset.value)}
+                  className={cn(
+                    "h-6 w-6 rounded-full border-2 transition-transform",
+                    color === preset.value
+                      ? "scale-110 border-foreground"
+                      : "border-transparent hover:scale-105",
+                  )}
+                  style={{ backgroundColor: preset.value }}
+                />
+              ))}
+              <input
+                type="color"
+                aria-label="Custom accent color"
+                value={color || "#3b82f6"}
+                onChange={(e) => setColor(e.target.value)}
+                className="h-6 w-7 cursor-pointer rounded border border-input bg-background p-0.5"
+              />
+            </div>
           </div>
         </div>
 
@@ -287,7 +332,7 @@ function TaskEditorDialogInner({
             </button>
           </div>
           {previewMarkdown ? (
-            <div className="prose prose-sm dark:prose-invert min-h-[96px] max-w-none rounded-md border border-border bg-muted/30 p-3 text-sm">
+            <div className="taskry-markdown min-h-[96px] rounded-md border border-border bg-muted/30 p-3">
               {description.trim() ? (
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {description}

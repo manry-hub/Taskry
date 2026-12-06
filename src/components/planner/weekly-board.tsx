@@ -5,6 +5,7 @@ import {
   DndContext,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   closestCorners,
   useDroppable,
   useSensor,
@@ -22,12 +23,11 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { formatDayHeader, getTodayIsoDate } from "@/lib/utils/dates";
 import { sortTasksWithCompletedLast } from "@/lib/utils/settings-effects";
-import type { Task, TaskList, TimeFormat } from "@/types/taskry";
+import type { Task, TimeFormat } from "@/types/taskry";
 
 interface WeeklyBoardProps {
   weekDays: string[];
   tasks: Task[];
-  lists: TaskList[];
   calendarColumns?: number;
   moveCompletedToBottom?: boolean;
   timeFormat?: TimeFormat;
@@ -47,7 +47,6 @@ interface DayColumnProps {
   dateIso: string;
   isToday: boolean;
   tasks: Task[];
-  listMap: Map<string, TaskList>;
   timeFormat: TimeFormat;
   onCreateTask: (input: { title: string; date: string }) => void;
   onToggleComplete: (taskId: string) => void;
@@ -60,7 +59,6 @@ function DayColumn({
   dateIso,
   isToday,
   tasks,
-  listMap,
   timeFormat,
   onCreateTask,
   onToggleComplete,
@@ -128,7 +126,6 @@ function DayColumn({
               <TaskCard
                 key={task.id}
                 task={task}
-                list={task.listId ? listMap.get(task.listId) : undefined}
                 timeFormat={timeFormat}
                 sortable
                 onToggleComplete={onToggleComplete}
@@ -165,7 +162,6 @@ function DayColumn({
 export function WeeklyBoard({
   weekDays,
   tasks,
-  lists,
   calendarColumns = 7,
   moveCompletedToBottom = true,
   timeFormat = "24h",
@@ -177,10 +173,12 @@ export function WeeklyBoard({
   onMoveTask,
 }: WeeklyBoardProps) {
   const todayIso = getTodayIsoDate();
-  const listMap = new Map(lists.map((l) => [l.id, l]));
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 150, tolerance: 5 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -249,7 +247,6 @@ export function WeeklyBoard({
               dateIso={dateIso}
               isToday={dateIso === todayIso}
               tasks={dayTasks}
-              listMap={listMap}
               timeFormat={timeFormat}
               onCreateTask={onCreateTask}
               onToggleComplete={onToggleComplete}

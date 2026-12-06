@@ -1,3 +1,5 @@
+import type { WeekStartOption } from "@/types/taskry";
+
 /** Formats a local Date into a timezone-safe YYYY-MM-DD string. */
 export function formatIsoDate(date: Date): string {
   const year = date.getFullYear();
@@ -24,11 +26,23 @@ export function addDaysIso(iso: string, deltaDays: number): string {
   return formatIsoDate(date);
 }
 
+/** Resolves a WeekStartOption ("monday" | "sunday" | "today" | number) to JS weekday 0..6. */
+export function resolveWeekStartDay(weekStartsOn: WeekStartOption = "monday"): number {
+  if (weekStartsOn === "monday") return 1;
+  if (weekStartsOn === "sunday") return 0;
+  if (weekStartsOn === "today") return new Date().getDay();
+  return weekStartsOn;
+}
+
 /** Returns the 7 YYYY-MM-DD dates for the week containing anchorIso. */
-export function getWeekDays(anchorIso: string, weekStartsOn = 1): string[] {
+export function getWeekDays(
+  anchorIso: string,
+  weekStartsOn: WeekStartOption = "monday",
+): string[] {
+  const startDay = resolveWeekStartDay(weekStartsOn);
   const anchor = parseIsoDate(anchorIso);
   const currentDay = anchor.getDay();
-  const diff = (currentDay - weekStartsOn + 7) % 7;
+  const diff = (currentDay - startDay + 7) % 7;
   const startIso = addDaysIso(anchorIso, -diff);
 
   return Array.from({ length: 7 }, (_, index) => addDaysIso(startIso, index));

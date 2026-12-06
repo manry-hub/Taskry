@@ -11,7 +11,7 @@ describe("Taskry Zod schemas", () => {
     const parsed = taskryDocumentSchema.parse(doc);
 
     expect(parsed.schemaVersion).toBe(1);
-    expect(parsed.settings.weekStartsOn).toBe(1);
+    expect(parsed.settings.weekStartsOn).toBe("monday");
     expect(parsed.lists).toEqual([]);
     expect(parsed.tasks).toEqual([]);
   });
