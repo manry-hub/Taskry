@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T13:18:30.187Z"
+    "updatedAt": "2026-12-06T13:18:32.303Z"
   },
   "settings": {
     "theme": "system",
@@ -29,7 +29,25 @@
       "updatedAt": "2026-12-06T07:38:18.241Z"
     }
   ],
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "6c621755-38be-4fd9-9055-44e74ff5573b",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-06",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:32.303Z",
+      "updatedAt": "2026-12-06T13:18:32.303Z"
+    }
+  ],
   "notes": [
     {
       "id": "1cff1338-1216-47e6-bb92-08f0f65c064b",
