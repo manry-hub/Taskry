@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-06T09:17:26.982Z"
+    "updatedAt": "2026-12-06T09:17:28.099Z"
   },
   "settings": {
     "theme": "system",
@@ -94,10 +94,10 @@
         {
           "id": "a9cdae94-cab3-4377-b8bd-41635196fb2b",
           "title": "sjas",
-          "completed": true,
+          "completed": false,
           "position": 0,
           "createdAt": "2026-12-06T08:49:20.708Z",
-          "updatedAt": "2026-12-06T09:17:26.982Z"
+          "updatedAt": "2026-12-06T09:17:28.099Z"
         },
         {
           "id": "adb902af-682a-4c54-9d70-2a33c30faad9",
@@ -111,7 +111,7 @@
       "recurringRule": null,
       "position": 1,
       "createdAt": "2026-12-06T08:30:38.873Z",
-      "updatedAt": "2026-12-06T09:17:26.982Z"
+      "updatedAt": "2026-12-06T09:17:28.099Z"
     },
     {
       "id": "c3256459-9c40-4b62-929c-8590da174c00",
