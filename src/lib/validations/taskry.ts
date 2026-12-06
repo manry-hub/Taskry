@@ -59,9 +59,31 @@ export const taskListSchema = z.object({
 });
 
 export const taskrySettingsSchema = z.object({
-  theme: z.enum(["system", "light", "dark"]),
-  weekStartsOn: z.number().int().min(0).max(6),
-  timeFormat: z.enum(["12h", "24h"]),
+  theme: z.enum(["system", "light", "dark"]).default("system"),
+  weekStartsOn: z
+    .union([
+      z.enum(["monday", "sunday", "today"]),
+      z.number().int().min(0).max(6),
+    ])
+    .default("monday"),
+  timeFormat: z.enum(["12h", "24h"]).default("24h"),
+  showCalendar: z.boolean().default(true),
+  showCustomLists: z.boolean().default(true),
+  autoMoveOldTasks: z.boolean().default(false),
+  moveCompletedToBottom: z.boolean().default(true),
+  moveCompletedSubtasksToBottom: z.boolean().default(true),
+  calendarColumns: z.number().int().min(1).max(7).default(7),
+  customListColumns: z.number().int().min(1).max(4).default(1),
+});
+
+export const noteSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().max(300).default("Untitled Note"),
+  content: z.string().max(50000).default(""),
+  pinned: z.boolean().default(false),
+  color: z.string().max(64).nullable().default(null),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
 });
 
 export const taskryDocumentSchema = z.object({
@@ -73,6 +95,7 @@ export const taskryDocumentSchema = z.object({
   settings: taskrySettingsSchema,
   lists: z.array(taskListSchema),
   tasks: z.array(taskSchema),
+  notes: z.array(noteSchema).default([]),
 });
 
 export const putTasksRequestSchema = z.object({
@@ -92,10 +115,18 @@ export function createEmptyTaskryDocument(
     },
     settings: {
       theme: "system",
-      weekStartsOn: 1,
+      weekStartsOn: "monday",
       timeFormat: "24h",
+      showCalendar: true,
+      showCustomLists: true,
+      autoMoveOldTasks: false,
+      moveCompletedToBottom: true,
+      moveCompletedSubtasksToBottom: true,
+      calendarColumns: 7,
+      customListColumns: 1,
     },
     lists: [],
     tasks: [],
+    notes: [],
   };
 }

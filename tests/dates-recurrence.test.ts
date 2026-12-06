@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDaysIso, getWeekDays } from "@/lib/utils/dates";
+import { addDaysIso, getWeekDays, resolveWeekStartDay } from "@/lib/utils/dates";
 import { computeProductivityStats } from "@/lib/utils/overview";
 import {
   createNextRecurringTask,
@@ -41,6 +41,9 @@ describe("Dates, recurrence, and overview stats", () => {
       "2026-12-13",
     ]);
     expect(addDaysIso("2026-12-31", 1)).toBe("2027-01-01");
+    expect(resolveWeekStartDay("monday")).toBe(1);
+    expect(resolveWeekStartDay("sunday")).toBe(0);
+    expect(resolveWeekStartDay("today")).toBe(new Date().getDay());
   });
 
   it("skips weekends for weekdays recurrence", () => {

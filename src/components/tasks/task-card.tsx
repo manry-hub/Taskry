@@ -6,19 +6,25 @@ import {
   Check,
   Clock,
   Copy,
-  GripVertical,
   Repeat,
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { Task, TaskList } from "@/types/taskry";
+import {
+  formatTaskTime,
+  sortSubtasksWithCompletedLast,
+} from "@/lib/utils/settings-effects";
+import type { Task, TimeFormat } from "@/types/taskry";
 
 interface TaskCardProps {
   task: Task;
-  list?: TaskList;
+  timeFormat?: TimeFormat;
   sortable?: boolean;
+  showSubtasks?: boolean;
+  moveCompletedSubtasksToBottom?: boolean;
   onToggleComplete: (taskId: string) => void;
+  onToggleSubtask?: (taskId: string, subtaskId: string) => void;
   onEdit: (task: Task) => void;
   onDuplicate: (taskId: string) => void;
   onDelete: (taskId: string) => void;
@@ -34,9 +40,12 @@ const PRIORITY_STYLES: Record<Task["priority"], string> = {
 /** Compact task card used in both weekly planner columns and list views. */
 export function TaskCard({
   task,
-  list,
+  timeFormat = "24h",
   sortable = false,
+  showSubtasks = false,
+  moveCompletedSubtasksToBottom = true,
   onToggleComplete,
+  onToggleSubtask,
   onEdit,
   onDuplicate,
   onDelete,
@@ -62,14 +71,17 @@ export function TaskCard({
     : undefined;
 
   const completedSubtasks = task.subtasks.filter((s) => s.completed).length;
-  const accentColor = task.color ?? list?.color ?? null;
+  const accentColor = task.color ?? null;
 
   return (
     <div
       ref={setNodeRef}
       style={style}
+      {...(sortable ? attributes : {})}
+      {...(sortable ? listeners : {})}
       className={cn(
         "group relative rounded-md border border-border bg-card p-2.5 text-card-foreground transition-colors hover:border-foreground/25",
+        sortable && "cursor-grab touch-manipulation select-none active:cursor-grabbing",
         isDragging && "z-20 opacity-75 shadow-md",
         task.completed && "opacity-65",
       )}
@@ -84,18 +96,6 @@ export function TaskCard({
 
       <div className={cn("flex flex-col gap-1.5", accentColor && "pl-1.5")}>
         <div className="flex items-start gap-2">
-          {sortable ? (
-            <button
-              type="button"
-              aria-label={`Drag ${task.title}`}
-              className="mt-0.5 shrink-0 cursor-grab touch-none text-muted-foreground/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
-              {...attributes}
-              {...listeners}
-            >
-              <GripVertical className="h-3.5 w-3.5" />
-            </button>
-          ) : null}
-
           <button
             type="button"
             role="checkbox"
@@ -135,8 +135,8 @@ export function TaskCard({
             {task.startTime ? (
               <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                 <Clock className="h-3 w-3" />
-                {task.startTime}
-                {task.endTime ? `–${task.endTime}` : ""}
+                {formatTaskTime(task.startTime, timeFormat)}
+                {task.endTime ? `–${formatTaskTime(task.endTime, timeFormat)}` : ""}
               </span>
             ) : null}
 
@@ -152,16 +152,6 @@ export function TaskCard({
                 title={`Repeats ${task.recurringRule.frequency}`}
               >
                 <Repeat className="h-3 w-3" />
-              </span>
-            ) : null}
-
-            {list ? (
-              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: list.color }}
-                />
-                {list.name}
               </span>
             ) : null}
           </div>
@@ -185,6 +175,41 @@ export function TaskCard({
             </button>
           </div>
         </div>
+
+        {showSubtasks && task.subtasks.length > 0 ? (
+          <div className="mt-1 space-y-1 border-t border-border/60 pt-2 pl-6">
+            {sortSubtasksWithCompletedLast(
+              task.subtasks,
+              moveCompletedSubtasksToBottom,
+            ).map((sub) => (
+              <div key={sub.id} className="flex items-center gap-2">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={sub.completed}
+                  aria-label={`Toggle subtask ${sub.title}`}
+                  onClick={() => onToggleSubtask?.(task.id, sub.id)}
+                  className={cn(
+                    "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    sub.completed
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-muted-foreground/50 hover:border-primary",
+                  )}
+                >
+                  {sub.completed ? <Check className="h-2.5 w-2.5" /> : null}
+                </button>
+                <span
+                  className={cn(
+                    "text-xs",
+                    sub.completed && "line-through text-muted-foreground",
+                  )}
+                >
+                  {sub.title}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );

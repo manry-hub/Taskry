@@ -6,38 +6,41 @@ import { TaskCard } from "@/components/tasks/task-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getTodayIsoDate } from "@/lib/utils/dates";
-import type { Task, TaskList } from "@/types/taskry";
+import { sortTasksWithCompletedLast } from "@/lib/utils/settings-effects";
+import type { Task, TimeFormat } from "@/types/taskry";
 
 interface TaskListViewProps {
   title: string;
   tasks: Task[];
-  lists: TaskList[];
-  defaultListId?: string | null;
-  onCreateTask: (input: {
-    title: string;
-    date?: string | null;
-    listId?: string | null;
-  }) => void;
+  moveCompletedToBottom?: boolean;
+  moveCompletedSubtasksToBottom?: boolean;
+  showSubtasks?: boolean;
+  timeFormat?: TimeFormat;
+  onCreateTask: (input: { title: string; date?: string | null }) => void;
   onToggleComplete: (taskId: string) => void;
+  onToggleSubtask?: (taskId: string, subtaskId: string) => void;
   onEditTask: (task: Task) => void;
   onDuplicateTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
 }
 
-/** Focused list view for Today, Upcoming, All Tasks, Completed, and Custom Lists. */
+/** Focused task view (e.g., Today). */
 export function TaskListView({
   title,
   tasks,
-  lists,
-  defaultListId = null,
+  moveCompletedToBottom = true,
+  moveCompletedSubtasksToBottom = true,
+  showSubtasks = false,
+  timeFormat = "24h",
   onCreateTask,
   onToggleComplete,
+  onToggleSubtask,
   onEditTask,
   onDuplicateTask,
   onDeleteTask,
 }: TaskListViewProps) {
   const [draftTitle, setDraftTitle] = useState("");
-  const listMap = new Map(lists.map((l) => [l.id, l]));
+  const orderedTasks = sortTasksWithCompletedLast(tasks, moveCompletedToBottom);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -45,7 +48,6 @@ export function TaskListView({
     onCreateTask({
       title: draftTitle.trim(),
       date: getTodayIsoDate(),
-      listId: defaultListId,
     });
     setDraftTitle("");
   };
@@ -71,18 +73,21 @@ export function TaskListView({
         </Button>
       </form>
 
-      {tasks.length === 0 ? (
+      {orderedTasks.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           No matching tasks in {title}.
         </div>
       ) : (
-        <div className="space-y-2">
-          {tasks.map((task) => (
+        <div className="grid grid-cols-1 gap-2">
+          {orderedTasks.map((task) => (
             <TaskCard
               key={task.id}
               task={task}
-              list={task.listId ? listMap.get(task.listId) : undefined}
+              timeFormat={timeFormat}
+              showSubtasks={showSubtasks}
+              moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
               onToggleComplete={onToggleComplete}
+              onToggleSubtask={onToggleSubtask}
               onEdit={onEditTask}
               onDuplicate={onDuplicateTask}
               onDelete={onDeleteTask}

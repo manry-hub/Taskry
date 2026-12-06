@@ -5,6 +5,7 @@ import {
   DndContext,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   closestCorners,
   useDroppable,
   useSensor,
@@ -21,12 +22,15 @@ import { TaskCard } from "@/components/tasks/task-card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { formatDayHeader, getTodayIsoDate } from "@/lib/utils/dates";
-import type { Task, TaskList } from "@/types/taskry";
+import { sortTasksWithCompletedLast } from "@/lib/utils/settings-effects";
+import type { Task, TimeFormat } from "@/types/taskry";
 
 interface WeeklyBoardProps {
   weekDays: string[];
   tasks: Task[];
-  lists: TaskList[];
+  calendarColumns?: number;
+  moveCompletedToBottom?: boolean;
+  timeFormat?: TimeFormat;
   onCreateTask: (input: { title: string; date: string }) => void;
   onToggleComplete: (taskId: string) => void;
   onEditTask: (task: Task) => void;
@@ -43,7 +47,7 @@ interface DayColumnProps {
   dateIso: string;
   isToday: boolean;
   tasks: Task[];
-  listMap: Map<string, TaskList>;
+  timeFormat: TimeFormat;
   onCreateTask: (input: { title: string; date: string }) => void;
   onToggleComplete: (taskId: string) => void;
   onEditTask: (task: Task) => void;
@@ -55,7 +59,7 @@ function DayColumn({
   dateIso,
   isToday,
   tasks,
-  listMap,
+  timeFormat,
   onCreateTask,
   onToggleComplete,
   onEditTask,
@@ -122,7 +126,7 @@ function DayColumn({
               <TaskCard
                 key={task.id}
                 task={task}
-                list={task.listId ? listMap.get(task.listId) : undefined}
+                timeFormat={timeFormat}
                 sortable
                 onToggleComplete={onToggleComplete}
                 onEdit={onEditTask}
@@ -158,7 +162,9 @@ function DayColumn({
 export function WeeklyBoard({
   weekDays,
   tasks,
-  lists,
+  calendarColumns = 7,
+  moveCompletedToBottom = true,
+  timeFormat = "24h",
   onCreateTask,
   onToggleComplete,
   onEditTask,
@@ -167,10 +173,12 @@ export function WeeklyBoard({
   onMoveTask,
 }: WeeklyBoardProps) {
   const todayIso = getTodayIsoDate();
-  const listMap = new Map(lists.map((l) => [l.id, l]));
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 150, tolerance: 5 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -204,17 +212,34 @@ export function WeeklyBoard({
     );
   };
 
+  const colClassMap: Record<number, string> = {
+    1: "lg:grid-cols-1",
+    2: "lg:grid-cols-2",
+    3: "lg:grid-cols-3",
+    4: "lg:grid-cols-4",
+    5: "lg:grid-cols-5",
+    6: "lg:grid-cols-6",
+    7: "lg:grid-cols-7",
+  };
+  const desktopGridClass = colClassMap[calendarColumns] ?? "lg:grid-cols-7";
+
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex w-full gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-7 lg:overflow-x-visible">
+      <div
+        className={cn(
+          "flex w-full gap-3 overflow-x-auto pb-2 lg:grid lg:overflow-x-visible",
+          desktopGridClass,
+        )}
+      >
         {weekDays.map((dateIso) => {
-          const dayTasks = tasks
-            .filter((t) => t.date === dateIso)
-            .sort((a, b) => a.position - b.position);
+          const dayTasks = sortTasksWithCompletedLast(
+            tasks.filter((t) => t.date === dateIso),
+            moveCompletedToBottom,
+          );
 
           return (
             <DayColumn
@@ -222,7 +247,7 @@ export function WeeklyBoard({
               dateIso={dateIso}
               isToday={dateIso === todayIso}
               tasks={dayTasks}
-              listMap={listMap}
+              timeFormat={timeFormat}
               onCreateTask={onCreateTask}
               onToggleComplete={onToggleComplete}
               onEditTask={onEditTask}

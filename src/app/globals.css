@@ -133,3 +133,135 @@
     scroll-behavior: auto !important;
   }
 }
+
+.taskry-markdown {
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.taskry-markdown > :first-child {
+  margin-top: 0;
+}
+
+.taskry-markdown h1 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.taskry-markdown h2 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.taskry-markdown h3 {
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+  font-size: 1.025rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.taskry-markdown p {
+  margin-top: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.taskry-markdown ul {
+  margin: 0.5rem 0;
+  padding-left: 1.4rem;
+  list-style-type: disc;
+}
+
+.taskry-markdown ol {
+  margin: 0.5rem 0;
+  padding-left: 1.4rem;
+  list-style-type: decimal;
+}
+
+.taskry-markdown li {
+  margin: 0.25rem 0;
+}
+
+.taskry-markdown li:has(> input[type="checkbox"]) {
+  list-style-type: none;
+  margin-left: -1.1rem;
+}
+
+.taskry-markdown input[type="checkbox"] {
+  margin-right: 0.45rem;
+  accent-color: var(--primary);
+}
+
+.taskry-markdown strong {
+  font-weight: 600;
+}
+
+.taskry-markdown a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.taskry-markdown code {
+  border-radius: 0.25rem;
+  background-color: var(--muted);
+  padding: 0.12rem 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8em;
+}
+
+.taskry-markdown pre {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background-color: var(--muted);
+  padding: 0.75rem 0.9rem;
+}
+
+.taskry-markdown pre code {
+  background-color: transparent;
+  padding: 0;
+  font-size: 0.8125rem;
+}
+
+.taskry-markdown blockquote {
+  margin: 0.75rem 0;
+  border-left: 3px solid var(--border);
+  padding-left: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.taskry-markdown hr {
+  margin: 1rem 0;
+  border-color: var(--border);
+}
+
+.taskry-markdown table {
+  margin: 0.75rem 0;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.taskry-markdown th,
+.taskry-markdown td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+
+.taskry-markdown th {
+  background-color: var(--muted);
+  font-weight: 600;
+}
