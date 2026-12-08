@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import {
-  GitHubApiError,
-  GitHubConfigError,
-  GitHubConflictError,
-} from "@/lib/github/client";
-import {
+  DatabaseConfigError,
+  DatabaseConflictError,
+  DatabaseStorageError,
   readTaskryDocument,
   writeTaskryDocument,
-} from "@/lib/github/storage";
+} from "@/lib/db/postgres";
 import { putTasksRequestSchema } from "@/lib/validations/taskry";
 
 const NO_STORE_HEADERS = {
@@ -35,23 +33,32 @@ function handleRouteError(error: unknown): NextResponse {
     );
   }
 
-  if (error instanceof GitHubConflictError || errName === "GitHubConflictError") {
+  if (
+    error instanceof DatabaseConflictError ||
+    errName === "DatabaseConflictError"
+  ) {
     return NextResponse.json(
       { error: "Conflict: remote data has changed. Refetch and reconcile." },
       { status: 409, headers: NO_STORE_HEADERS },
     );
   }
 
-  if (error instanceof GitHubConfigError || errName === "GitHubConfigError") {
+  if (
+    error instanceof DatabaseConfigError ||
+    errName === "DatabaseConfigError"
+  ) {
     return NextResponse.json(
-      { error: "Storage service is not configured." },
+      { error: "Database service is not configured." },
       { status: 503, headers: NO_STORE_HEADERS },
     );
   }
 
-  if (error instanceof GitHubApiError || errName === "GitHubApiError") {
+  if (
+    error instanceof DatabaseStorageError ||
+    errName === "DatabaseStorageError"
+  ) {
     return NextResponse.json(
-      { error: "Upstream GitHub storage error." },
+      { error: "Database storage error." },
       { status: 502, headers: NO_STORE_HEADERS },
     );
   }
@@ -62,7 +69,7 @@ function handleRouteError(error: unknown): NextResponse {
   );
 }
 
-/** Reads the latest Taskry JSON document and GitHub file SHA. */
+/** Reads the latest Taskry JSON document and optimistic concurrency version. */
 export async function GET(): Promise<NextResponse> {
   try {
     const payload = await readTaskryDocument();
@@ -72,7 +79,7 @@ export async function GET(): Promise<NextResponse> {
   }
 }
 
-/** Validates and commits an updated Taskry JSON document using SHA OCC. */
+/** Validates and commits an updated Taskry JSON document using version OCC. */
 export async function PUT(request: Request): Promise<NextResponse> {
   try {
     const body: unknown = await request.json();
