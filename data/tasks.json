@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-08T01:23:19.441Z"
+    "updatedAt": "2026-12-08T01:31:03.404Z"
   },
   "settings": {
     "theme": "system",
@@ -14,7 +14,9 @@
     "moveCompletedToBottom": true,
     "moveCompletedSubtasksToBottom": true,
     "calendarColumns": 4,
-    "customListColumns": 1
+    "customListColumns": 1,
+    "pomodoroFocusMinutes": 25,
+    "pomodoroBreakMinutes": 5
   },
   "lists": [
     {
@@ -60,40 +62,6 @@
       "recurringRule": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:32.303Z",
-      "updatedAt": "2026-12-08T01:23:19.441Z"
-    },
-    {
-      "id": "8c10c5b7-dc29-41ef-9e0d-8e32bdf62499",
-      "title": "tes",
-      "description": "",
-      "date": "2026-12-08",
-      "startTime": null,
-      "endTime": null,
-      "priority": "medium",
-      "color": "#3b82f6",
-      "completed": false,
-      "listId": null,
-      "subtasks": [
-        {
-          "id": "28c0c9be-c281-4314-95e4-82e8733edc13",
-          "title": "tes",
-          "completed": false,
-          "position": 0,
-          "createdAt": "2026-12-06T13:18:47.175Z",
-          "updatedAt": "2026-12-06T13:18:47.175Z"
-        },
-        {
-          "id": "edc0baf8-dc25-48a7-b273-8724e63f5b24",
-          "title": "tes",
-          "completed": false,
-          "position": 1,
-          "createdAt": "2026-12-06T13:18:47.175Z",
-          "updatedAt": "2026-12-06T13:18:47.175Z"
-        }
-      ],
-      "recurringRule": null,
-      "position": 0,
-      "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-08T01:23:19.441Z"
     },
     {
