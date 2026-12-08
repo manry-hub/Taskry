@@ -4,6 +4,8 @@ import { computeProductivityStats } from "@/lib/utils/overview";
 import {
   createNextRecurringTask,
   getNextOccurrenceDate,
+  materializeRecurringOccurrences,
+  removeRecurringOccurrences,
 } from "@/lib/utils/recurrence";
 import type { Task } from "@/types/taskry";
 
@@ -87,5 +89,81 @@ describe("Dates, recurrence, and overview stats", () => {
       overdue: 1,
       weeklyCompletionPercent: 50,
     });
+  });
+
+  it("materializes upcoming recurring occurrences within horizon without duplicates", () => {
+    const source = makeBaseTask({
+      id: "src-1",
+      date: "2026-12-07",
+      completed: false,
+      recurringRule: { frequency: "daily", interval: 1 },
+    });
+
+    let seq = 0;
+    const generated = materializeRecurringOccurrences(
+      source,
+      [source],
+      3,
+      () => `gen-${++seq}`,
+    );
+
+    expect(generated.map((t) => t.date)).toEqual([
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+    ]);
+
+    const secondPass = materializeRecurringOccurrences(
+      source,
+      [source, ...generated],
+      3,
+      () => `gen-${++seq}`,
+    );
+    expect(secondPass).toEqual([]);
+
+    const cleaned = removeRecurringOccurrences(source, [
+      { ...source, recurringRule: null },
+      ...generated,
+    ]);
+    expect(cleaned.map((t) => t.id)).toEqual(["src-1"]);
+  });
+
+  it("cleanly switches Daily -> Weekly via recurringGroupId without leaving stale daily tasks", () => {
+    const source = makeBaseTask({
+      id: "src-1",
+      date: "2026-12-07",
+      completed: false,
+      recurringGroupId: "grp-1",
+      recurringRule: { frequency: "daily", interval: 1 },
+    });
+
+    let seq = 0;
+    const dailyTasks = materializeRecurringOccurrences(
+      source,
+      [source],
+      7,
+      () => `d-${++seq}`,
+    );
+
+    const afterClean = removeRecurringOccurrences(
+      source,
+      [source, ...dailyTasks],
+      false,
+    );
+    expect(afterClean.map((t) => t.id)).toEqual(["src-1"]);
+
+    const weeklySource: Task = {
+      ...source,
+      title: "Renamed Weekly",
+      recurringRule: { frequency: "weekly", interval: 1 },
+    };
+    const weeklyTasks = materializeRecurringOccurrences(
+      weeklySource,
+      [weeklySource],
+      14,
+      () => `w-${++seq}`,
+    );
+    expect(weeklyTasks.map((t) => t.date)).toEqual(["2026-12-14", "2026-12-21"]);
+    expect(weeklyTasks.every((t) => t.recurringGroupId === "grp-1")).toBe(true);
   });
 });

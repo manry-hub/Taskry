@@ -13,7 +13,11 @@ import {
   reconcileDocuments,
 } from "@/lib/sync/merge";
 import { getTodayIsoDate } from "@/lib/utils/dates";
-import { createNextRecurringTask } from "@/lib/utils/recurrence";
+import {
+  createNextRecurringTask,
+  materializeRecurringOccurrences,
+  removeRecurringOccurrences,
+} from "@/lib/utils/recurrence";
 import { rollOverOldTasks } from "@/lib/utils/settings-effects";
 import { createEmptyTaskryDocument } from "@/lib/validations/taskry";
 import type {
@@ -24,7 +28,7 @@ import type {
   TaskrySettings,
 } from "@/types/taskry";
 
-export type WorkspaceView = "week" | "today" | "notes" | "settings";
+export type WorkspaceView = "week" | "notes" | "settings";
 
 function createId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -288,11 +292,12 @@ export function useTaskry() {
           startTime: null,
           endTime: null,
           priority: input.priority ?? "none",
-          color: null,
+          color: "#3b82f6",
           completed: false,
           listId: input.listId ?? null,
           subtasks: [],
           recurringRule: null,
+          recurringGroupId: null,
           position: sameDayCount,
           createdAt: nowIso,
           updatedAt: nowIso,
@@ -305,12 +310,59 @@ export function useTaskry() {
 
   const updateTask = useCallback(
     (taskId: string, patch: Partial<Task>) => {
-      mutateDocument((prev, nowIso) => ({
-        ...prev,
-        tasks: prev.tasks.map((task) =>
-          task.id === taskId ? { ...task, ...patch, updatedAt: nowIso } : task,
-        ),
-      }));
+      mutateDocument((prev, nowIso) => {
+        const previousTask = prev.tasks.find((t) => t.id === taskId);
+        if (!previousTask) return prev;
+
+        const baseTasks = previousTask.recurringRule
+          ? removeRecurringOccurrences(previousTask, prev.tasks, false)
+          : prev.tasks;
+
+        let updatedSource: Task | null = null;
+        const nextTasks = baseTasks.map((task) => {
+          if (task.id !== taskId) return task;
+          const nextRecurringRule =
+            patch.recurringRule !== undefined
+              ? patch.recurringRule
+              : task.recurringRule;
+          const nextGroupId =
+            nextRecurringRule === null
+              ? null
+              : (task.recurringGroupId ?? createId());
+
+          const updated: Task = {
+            ...task,
+            ...patch,
+            recurringRule: nextRecurringRule,
+            recurringGroupId: nextGroupId,
+            updatedAt: nowIso,
+          };
+          updatedSource = updated;
+          return updated;
+        });
+
+        if (
+          updatedSource &&
+          (updatedSource as Task).recurringRule &&
+          (updatedSource as Task).date
+        ) {
+          const generated = materializeRecurringOccurrences(
+            updatedSource as Task,
+            nextTasks,
+            30,
+            createId,
+            nowIso,
+          );
+          if (generated.length > 0) {
+            nextTasks.push(...generated);
+          }
+        }
+
+        return {
+          ...prev,
+          tasks: nextTasks,
+        };
+      });
     },
     [mutateDocument],
   );
@@ -321,6 +373,20 @@ export function useTaskry() {
         ...prev,
         tasks: prev.tasks.filter((task) => task.id !== taskId),
       }));
+    },
+    [mutateDocument],
+  );
+
+  const deleteRecurringSeries = useCallback(
+    (taskId: string) => {
+      mutateDocument((prev) => {
+        const target = prev.tasks.find((t) => t.id === taskId);
+        if (!target) return prev;
+        return {
+          ...prev,
+          tasks: removeRecurringOccurrences(target, prev.tasks, true),
+        };
+      });
     },
     [mutateDocument],
   );
@@ -643,6 +709,7 @@ export function useTaskry() {
     createTask,
     updateTask,
     deleteTask,
+    deleteRecurringSeries,
     duplicateTask,
     toggleTaskCompleted,
     toggleSubtaskCompleted,

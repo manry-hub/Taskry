@@ -36,6 +36,7 @@ export interface Task {
   listId: string | null;
   subtasks: Subtask[];
   recurringRule: RecurringRule | null;
+  recurringGroupId?: string | null;
   position: number;
   createdAt: string;
   updatedAt: string;
@@ -67,6 +68,8 @@ export interface TaskrySettings {
   moveCompletedSubtasksToBottom: boolean;
   calendarColumns: number;
   customListColumns: number;
+  pomodoroFocusMinutes: number;
+  pomodoroBreakMinutes: number;
 }
 
 export interface TaskryMetadata {

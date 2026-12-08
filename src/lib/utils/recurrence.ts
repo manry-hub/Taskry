@@ -1,6 +1,21 @@
 import { addDaysIso, formatIsoDate, parseIsoDate } from "@/lib/utils/dates";
 import type { RecurringRule, Task } from "@/types/taskry";
 
+/**
+ * Checks whether two tasks belong to the same recurring series.
+ * Prefers stable recurringGroupId when present, falling back to title + frequency
+ * for legacy tasks created before recurringGroupId existed.
+ */
+export function isSameRecurringSeries(a: Task, b: Task): boolean {
+  if (a.recurringGroupId && b.recurringGroupId) {
+    return a.recurringGroupId === b.recurringGroupId;
+  }
+  return (
+    a.title === b.title &&
+    a.recurringRule?.frequency === b.recurringRule?.frequency
+  );
+}
+
 /** Computes the next YYYY-MM-DD occurrence date after currentDateIso. */
 export function getNextOccurrenceDate(
   currentDateIso: string,
@@ -89,8 +104,7 @@ export function createNextRecurringTask(
     (task) =>
       task.id !== completedTask.id &&
       task.date === nextDate &&
-      task.title === completedTask.title &&
-      task.recurringRule?.frequency === completedTask.recurringRule?.frequency,
+      isSameRecurringSeries(task, completedTask),
   );
   if (alreadyExists) {
     return null;
@@ -111,4 +125,89 @@ export function createNextRecurringTask(
     createdAt: nowIso,
     updatedAt: nowIso,
   };
+}
+
+/**
+ * Automatically materializes upcoming recurring task occurrences from sourceTask.date
+ * across the configured horizon (default 30 days, capped at 60 instances), skipping
+ * any date that already has a matching occurrence in the same series.
+ */
+export function materializeRecurringOccurrences(
+  sourceTask: Task,
+  existingTasks: Task[],
+  horizonDays = 30,
+  createId: () => string,
+  nowIso: string = new Date().toISOString(),
+): Task[] {
+  if (!sourceTask.recurringRule || !sourceTask.date) {
+    return [];
+  }
+
+  const maxDateIso = addDaysIso(sourceTask.date, horizonDays);
+  const generated: Task[] = [];
+  const allKnown = [...existingTasks];
+  let cursorDate = sourceTask.date;
+
+  for (let i = 0; i < 60; i += 1) {
+    const nextDate = getNextOccurrenceDate(
+      cursorDate,
+      sourceTask.recurringRule,
+    );
+    if (!nextDate || nextDate > maxDateIso) {
+      break;
+    }
+
+    const alreadyExists = allKnown.some(
+      (task) =>
+        task.date === nextDate && isSameRecurringSeries(task, sourceTask),
+    );
+
+    if (!alreadyExists) {
+      const instance: Task = {
+        ...sourceTask,
+        id: createId(),
+        date: nextDate,
+        completed: false,
+        subtasks: sourceTask.subtasks.map((sub) => ({
+          ...sub,
+          id: createId(),
+          completed: false,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        })),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      generated.push(instance);
+      allKnown.push(instance);
+    }
+
+    cursorDate = nextDate;
+  }
+
+  return generated;
+}
+
+/**
+ * Removes uncompleted occurrences belonging to the same recurring series.
+ * When includeSelf is false (default), preserves previousTask.id.
+ */
+export function removeRecurringOccurrences(
+  previousTask: Task,
+  tasks: Task[],
+  includeSelf = false,
+): Task[] {
+  if (!previousTask.recurringRule && !previousTask.recurringGroupId) {
+    return includeSelf
+      ? tasks.filter((task) => task.id !== previousTask.id)
+      : tasks;
+  }
+
+  return tasks.filter((task) => {
+    if (task.id === previousTask.id) {
+      return !includeSelf;
+    }
+    if (task.completed) return true;
+    return !isSameRecurringSeries(task, previousTask);
+  });
 }
