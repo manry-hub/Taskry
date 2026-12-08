@@ -3,14 +3,16 @@
 import { useState } from "react";
 import {
   DndContext,
+  DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   closestCorners,
   useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragStartEvent,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -184,18 +186,31 @@ export function WeeklyBoard({
   onMoveTask,
 }: WeeklyBoardProps) {
   const todayIso = getTodayIsoDate();
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const activeTask = activeTaskId
+    ? tasks.find((task) => task.id === activeTaskId) ?? null
+    : null;
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {
-      activationConstraint: { delay: 150, tolerance: 5 },
+      activationConstraint: { delay: 180, tolerance: 8 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
 
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveTaskId(String(event.active.id));
+  };
+
+  const handleDragCancel = () => {
+    setActiveTaskId(null);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
+    setActiveTaskId(null);
     const { active, over } = event;
     if (!over) return;
 
@@ -238,6 +253,8 @@ export function WeeklyBoard({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCorners}
+      onDragStart={handleDragStart}
+      onDragCancel={handleDragCancel}
       onDragEnd={handleDragEnd}
     >
       <div
@@ -270,6 +287,23 @@ export function WeeklyBoard({
           );
         })}
       </div>
+      <DragOverlay>
+        {activeTask ? (
+          <div className="rotate-1 opacity-95 shadow-lg">
+            <TaskCard
+              task={activeTask}
+              sortable={false}
+              timeFormat={timeFormat}
+              moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
+              onToggleComplete={onToggleComplete}
+              onToggleSubtask={onToggleSubtask}
+              onEdit={onEditTask}
+              onDuplicate={onDuplicateTask}
+              onDelete={onDeleteTask}
+            />
+          </div>
+        ) : null}
+      </DragOverlay>
     </DndContext>
   );
 }
