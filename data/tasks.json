@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-08T01:31:03.404Z"
+    "updatedAt": "2026-12-08T01:31:09.770Z"
   },
   "settings": {
     "theme": "system",
@@ -97,43 +97,6 @@
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T16:53:44.889Z"
-    },
-    {
-      "id": "7664c4c0-06e7-4891-908d-63b6d57cf662",
-      "title": "tes",
-      "description": "",
-      "date": "2026-12-09",
-      "startTime": null,
-      "endTime": null,
-      "priority": "medium",
-      "color": "#3b82f6",
-      "completed": false,
-      "listId": null,
-      "subtasks": [
-        {
-          "id": "fc66c5e0-4487-4f0a-977a-5f1d68b8d5d6",
-          "title": "tes",
-          "completed": false,
-          "position": 0,
-          "createdAt": "2026-12-06T13:18:47.175Z",
-          "updatedAt": "2026-12-06T13:18:47.175Z"
-        },
-        {
-          "id": "0e3ea0af-28e5-416b-88c2-8d797a1e9ef3",
-          "title": "tes",
-          "completed": false,
-          "position": 1,
-          "createdAt": "2026-12-06T13:18:47.175Z",
-          "updatedAt": "2026-12-06T13:18:47.175Z"
-        }
-      ],
-      "recurringRule": {
-        "frequency": "daily",
-        "interval": 1
-      },
-      "position": 0,
-      "createdAt": "2026-12-06T13:18:47.175Z",
-      "updatedAt": "2026-12-06T13:18:47.175Z"
     },
     {
       "id": "35de151d-3c05-4961-9684-fd7eec7b7231",
