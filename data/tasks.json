@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-08T01:32:29.298Z"
+    "updatedAt": "2026-12-08T01:34:17.331Z"
   },
   "settings": {
     "theme": "light",
@@ -60,6 +60,7 @@
         }
       ],
       "recurringRule": null,
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:32.303Z",
       "updatedAt": "2026-12-08T01:23:19.441Z"
@@ -94,6 +95,7 @@
         }
       ],
       "recurringRule": null,
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T16:53:44.889Z"
@@ -131,6 +133,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -168,6 +171,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -205,6 +209,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -242,6 +247,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -279,6 +285,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -316,6 +323,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -353,6 +361,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -390,6 +399,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -427,6 +437,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -464,6 +475,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -501,6 +513,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -538,6 +551,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -575,6 +589,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -612,6 +627,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -649,6 +665,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -686,6 +703,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -723,6 +741,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -760,6 +779,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -797,6 +817,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -834,6 +855,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -871,6 +893,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -908,6 +931,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -945,6 +969,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -982,6 +1007,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -1019,6 +1045,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -1056,6 +1083,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -1093,6 +1121,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:18:47.175Z",
       "updatedAt": "2026-12-06T13:18:47.175Z"
@@ -1113,6 +1142,7 @@
         "frequency": "monthly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:01.249Z",
       "updatedAt": "2026-12-06T13:23:58.990Z"
@@ -1133,6 +1163,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:06.673Z",
       "updatedAt": "2026-12-06T13:23:06.673Z"
@@ -1153,6 +1184,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:06.673Z",
       "updatedAt": "2026-12-06T13:23:06.673Z"
@@ -1173,6 +1205,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:06.673Z",
       "updatedAt": "2026-12-06T13:23:06.673Z"
@@ -1193,6 +1226,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:06.673Z",
       "updatedAt": "2026-12-06T13:23:06.673Z"
@@ -1213,6 +1247,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:06.673Z",
       "updatedAt": "2026-12-06T13:23:06.673Z"
@@ -1233,6 +1268,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:06.673Z",
       "updatedAt": "2026-12-06T13:23:06.673Z"
@@ -1253,6 +1289,7 @@
         "frequency": "daily",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:06.673Z",
       "updatedAt": "2026-12-06T13:23:06.673Z"
@@ -1273,6 +1310,7 @@
         "frequency": "weekly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:46.910Z",
       "updatedAt": "2026-12-06T13:23:46.910Z"
@@ -1293,6 +1331,7 @@
         "frequency": "weekly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:46.910Z",
       "updatedAt": "2026-12-06T13:23:46.910Z"
@@ -1313,6 +1352,7 @@
         "frequency": "weekly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:46.910Z",
       "updatedAt": "2026-12-06T13:23:46.910Z"
@@ -1333,6 +1373,7 @@
         "frequency": "weekly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 1,
       "createdAt": "2026-12-06T13:23:46.910Z",
       "updatedAt": "2026-12-06T13:23:46.910Z"
@@ -1353,6 +1394,7 @@
         "frequency": "weekly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:24:12.311Z",
       "updatedAt": "2026-12-06T13:24:17.592Z"
@@ -1370,6 +1412,7 @@
       "listId": null,
       "subtasks": [],
       "recurringRule": null,
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:24:17.592Z",
       "updatedAt": "2026-12-06T13:24:31.625Z"
@@ -1390,6 +1433,7 @@
         "frequency": "weekly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:24:17.592Z",
       "updatedAt": "2026-12-06T13:24:17.592Z"
@@ -1410,6 +1454,7 @@
         "frequency": "weekly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:24:17.592Z",
       "updatedAt": "2026-12-06T13:24:17.592Z"
@@ -1430,9 +1475,28 @@
         "frequency": "weekly",
         "interval": 1
       },
+      "recurringGroupId": null,
       "position": 0,
       "createdAt": "2026-12-06T13:24:17.592Z",
       "updatedAt": "2026-12-06T13:24:17.592Z"
+    },
+    {
+      "id": "d76b7547-c5a6-44b3-a8b7-e26b48188686",
+      "title": "tess",
+      "description": "",
+      "date": "2026-12-08",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "recurringGroupId": null,
+      "position": 2,
+      "createdAt": "2026-12-08T01:34:17.331Z",
+      "updatedAt": "2026-12-08T01:34:17.331Z"
     }
   ],
   "notes": [
