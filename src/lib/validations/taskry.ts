@@ -43,6 +43,7 @@ export const taskSchema = z.object({
   listId: z.string().min(1).nullable(),
   subtasks: z.array(subtaskSchema),
   recurringRule: recurringRuleSchema.nullable(),
+  recurringGroupId: z.string().min(1).nullable().default(null),
   position: z.number(),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
@@ -74,6 +75,8 @@ export const taskrySettingsSchema = z.object({
   moveCompletedSubtasksToBottom: z.boolean().default(true),
   calendarColumns: z.number().int().min(1).max(7).default(7),
   customListColumns: z.number().int().min(1).max(4).default(1),
+  pomodoroFocusMinutes: z.number().int().min(1).max(180).default(25),
+  pomodoroBreakMinutes: z.number().int().min(1).max(60).default(5),
 });
 
 export const noteSchema = z.object({
@@ -124,6 +127,8 @@ export function createEmptyTaskryDocument(
       moveCompletedSubtasksToBottom: true,
       calendarColumns: 7,
       customListColumns: 1,
+      pomodoroFocusMinutes: 25,
+      pomodoroBreakMinutes: 5,
     },
     lists: [],
     tasks: [],

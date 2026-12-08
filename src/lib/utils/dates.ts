@@ -56,7 +56,7 @@ export function formatDayHeader(iso: string): {
 } {
   const date = parseIsoDate(iso);
   return {
-    weekday: date.toLocaleDateString("en-US", { weekday: "short" }),
+    weekday: date.toLocaleDateString("en-US", { weekday: "long" }),
     dayNumber: String(date.getDate()),
     monthShort: date.toLocaleDateString("en-US", { month: "short" }),
   };
