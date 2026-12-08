@@ -50,6 +50,7 @@ export function applyCreateTask(
     subtasks: [],
     recurringRule: null,
     recurringGroupId: null,
+    link: null,
     position: sameDayCount,
     createdAt: nowIso,
     updatedAt: nowIso,

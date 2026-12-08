@@ -37,6 +37,7 @@ export interface Task {
   subtasks: Subtask[];
   recurringRule: RecurringRule | null;
   recurringGroupId?: string | null;
+  link?: string | null;
   position: number;
   createdAt: string;
   updatedAt: string;

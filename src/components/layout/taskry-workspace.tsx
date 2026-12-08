@@ -7,19 +7,18 @@ import {
   ChevronRight,
   FileText,
   Menu,
-  Search,
   Settings,
   X,
 } from "lucide-react";
 import { NotesView } from "@/components/notes/notes-view";
 import { ConflictDialog } from "@/components/planner/conflict-dialog";
 import { HeaderCalendarPopover } from "@/components/planner/header-calendar-popover";
+import { HeaderSearchBox } from "@/components/planner/header-search-box";
 import { WeeklyBoard } from "@/components/planner/weekly-board";
 import { PomodoroTimer } from "@/components/pomodoro/pomodoro-timer";
 import { SettingsView } from "@/components/settings/settings-view";
 import { TaskEditorDialog } from "@/components/tasks/task-editor-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useTaskry, type WorkspaceView } from "@/hooks/use-taskry";
 import { cn } from "@/lib/utils";
 import {
@@ -72,14 +71,6 @@ export function TaskryWorkspace() {
     [document.tasks, todayIso, weekDays],
   );
 
-  const filteredTasks = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return document.tasks;
-    return document.tasks.filter((task) =>
-      task.title.toLowerCase().includes(query),
-    );
-  }, [document.tasks, searchQuery]);
-
   const editingTask: Task | null =
     editingTaskId
       ? (document.tasks.find((t) => t.id === editingTaskId) ?? null)
@@ -129,7 +120,7 @@ export function TaskryWorkspace() {
     return (
       <WeeklyBoard
         weekDays={weekDays}
-        tasks={filteredTasks}
+        tasks={document.tasks}
         calendarColumns={document.settings.calendarColumns}
         moveCompletedToBottom={document.settings.moveCompletedToBottom}
         moveCompletedSubtasksToBottom={
@@ -257,7 +248,27 @@ export function TaskryWorkspace() {
         {effectiveView === "week" ? (
           <div className="border-t border-border/60 px-4 py-2 text-xs">
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-6">
-              <div className="flex items-center gap-1.5">
+              
+
+              <div className="flex w-full items-center gap-1.5 md:w-auto">
+                <HeaderCalendarPopover
+                  tasks={document.tasks}
+                  selectedDate={weekAnchor}
+                  weekStartsOn={document.settings.weekStartsOn}
+                  onSelectDate={(dateIso) => setWeekAnchor(dateIso)}
+                />
+                <HeaderSearchBox
+                  tasks={document.tasks}
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  onSelectTask={(task) => {
+                    if (task.date) {
+                      setWeekAnchor(task.date);
+                    }
+                    setEditingTaskId(task.id);
+                  }}
+                />
+                <div className="flex items-center gap-1.5">
                 <Button
                   type="button"
                   variant="outline"
@@ -285,24 +296,6 @@ export function TaskryWorkspace() {
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
-
-              <div className="flex w-full items-center gap-1.5 md:w-auto">
-                <HeaderCalendarPopover
-                  tasks={document.tasks}
-                  selectedDate={weekAnchor}
-                  weekStartsOn={document.settings.weekStartsOn}
-                  onSelectDate={(dateIso) => setWeekAnchor(dateIso)}
-                />
-                <div className="relative flex-1 md:w-72 md:flex-initial">
-                  <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                  <Input
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search tasks..."
-                    aria-label="Search tasks"
-                    className="h-8 pl-8 text-xs"
-                  />
-                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
@@ -321,20 +314,35 @@ export function TaskryWorkspace() {
         ) : null}
       </header>
 
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pb-20">
-        {syncStatus === "loading" && document.tasks.length === 0 ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
-            {Array.from({ length: 7 }, (_, i) => (
-              <div
-                key={i}
-                className="h-72 animate-pulse rounded-lg border border-border bg-muted/40"
-              />
-            ))}
-          </div>
-        ) : (
-          renderMainContent()
-        )}
-      </main>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pb-20">
+          {syncStatus === "loading" && document.tasks.length === 0 ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
+              {Array.from({ length: 7 }, (_, i) => (
+                <div
+                  key={i}
+                  className="h-72 animate-pulse rounded-lg border border-border bg-muted/40"
+                />
+              ))}
+            </div>
+          ) : (
+            renderMainContent()
+          )}
+        </main>
+
+        <TaskEditorDialog
+          task={editingTask}
+          variant="sidebar"
+          timeFormat={document.settings.timeFormat}
+          moveCompletedSubtasksToBottom={
+            document.settings.moveCompletedSubtasksToBottom
+          }
+          onClose={() => setEditingTaskId(null)}
+          onSave={updateTask}
+          onDelete={deleteTask}
+          onDeleteSeries={deleteRecurringSeries}
+        />
+      </div>
 
       <PomodoroTimer
         focusMinutes={document.settings.pomodoroFocusMinutes}
@@ -345,6 +353,7 @@ export function TaskryWorkspace() {
 
       <TaskEditorDialog
         task={editingTask}
+        variant="dialog"
         timeFormat={document.settings.timeFormat}
         moveCompletedSubtasksToBottom={
           document.settings.moveCompletedSubtasksToBottom

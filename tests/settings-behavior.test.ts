@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   formatTaskTime,
+  getTaskTimeWindowStatus,
+  getTimeSlotOptions,
   rollOverOldTasks,
+  sanitizeExternalUrl,
   sortSubtasksWithCompletedLast,
   sortTasksWithCompletedLast,
 } from "@/lib/utils/settings-effects";
@@ -100,5 +103,44 @@ describe("Settings behavior & backward compatibility", () => {
     expect(formatTaskTime("14:30", "24h")).toBe("14:30");
     expect(formatTaskTime("14:30", "12h")).toBe("2:30 PM");
     expect(formatTaskTime("00:05", "12h")).toBe("12:05 AM");
+  });
+
+  it("sanitizes external URLs and generates time slots", () => {
+    expect(sanitizeExternalUrl("https://example.com/docs")).toBe(
+      "https://example.com/docs",
+    );
+    expect(sanitizeExternalUrl("example.com/task")).toBe(
+      "https://example.com/task",
+    );
+    expect(sanitizeExternalUrl("javascript:alert(1)")).toBeNull();
+    expect(sanitizeExternalUrl("   ")).toBeNull();
+
+    const slots12h = getTimeSlotOptions("12h", 30);
+    expect(slots12h).toHaveLength(48);
+    expect(slots12h[0]).toEqual({ value: "00:00", label: "12:00 AM" });
+    expect(slots12h[27]).toEqual({ value: "13:30", label: "1:30 PM" });
+  });
+
+  it("computes upcoming, active countdown, and ended task timer states", () => {
+    const startMs = new Date(2026, 11, 8, 10, 0, 0).getTime();
+    const activeMs = new Date(2026, 11, 8, 10, 45, 30).getTime();
+    const endedMs = new Date(2026, 11, 8, 11, 30, 0).getTime();
+
+    expect(
+      getTaskTimeWindowStatus(
+        "2026-12-08",
+        "10:00",
+        "11:00",
+        startMs - 15 * 60000,
+      ),
+    ).toEqual({ status: "upcoming", label: "In 15m" });
+
+    expect(
+      getTaskTimeWindowStatus("2026-12-08", "10:00", "11:00", activeMs),
+    ).toEqual({ status: "active", label: "14:30 left" });
+
+    expect(
+      getTaskTimeWindowStatus("2026-12-08", "10:00", "11:00", endedMs),
+    ).toEqual({ status: "ended", label: "Ended" });
   });
 });
