@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, RotateCcw, SlidersHorizontal, Timer } from "lucide-react";
+import {
+  Pause,
+  Play,
+  RotateCcw,
+  SlidersHorizontal,
+  Timer,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { usePomodoro } from "@/hooks/use-pomodoro";
 import { cn } from "@/lib/utils";
 import { clampPomodoroMinutes } from "@/lib/utils/pomodoro";
@@ -11,9 +20,11 @@ import { clampPomodoroMinutes } from "@/lib/utils/pomodoro";
 interface PomodoroTimerProps {
   focusMinutes: number;
   breakMinutes: number;
+  playMusic: boolean;
   onUpdateDurations: (patch: {
     pomodoroFocusMinutes?: number;
     pomodoroBreakMinutes?: number;
+    pomodoroPlayMusic?: boolean;
   }) => void;
 }
 
@@ -21,6 +32,7 @@ interface PomodoroTimerProps {
 export function PomodoroTimer({
   focusMinutes,
   breakMinutes,
+  playMusic,
   onUpdateDurations,
 }: PomodoroTimerProps) {
   const {
@@ -31,7 +43,7 @@ export function PomodoroTimer({
     pause,
     reset,
     switchPhase,
-  } = usePomodoro(focusMinutes, breakMinutes);
+  } = usePomodoro(focusMinutes, breakMinutes, playMusic);
 
   const [configOpen, setConfigOpen] = useState(false);
   const [draftFocus, setDraftFocus] = useState(String(focusMinutes));
@@ -210,6 +222,27 @@ export function PomodoroTimer({
                   className="h-8 text-xs"
                 />
               </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-md border border-border/70 px-2.5 py-2">
+              <label
+                htmlFor="pomodoro-music-switch"
+                className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-foreground"
+              >
+                {playMusic ? (
+                  <Volume2 className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5 text-muted-foreground" />
+                )}
+                Focus music
+              </label>
+              <Switch
+                id="pomodoro-music-switch"
+                checked={playMusic}
+                onCheckedChange={(checked) =>
+                  onUpdateDurations({ pomodoroPlayMusic: checked })
+                }
+              />
             </div>
 
             <Button type="submit" size="sm" className="w-full">
