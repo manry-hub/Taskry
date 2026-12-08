@@ -7,8 +7,8 @@
 
 | Secret / Config | Sensitivity | Storage | Exposure Rule |
 | --- | --- | --- | --- |
-| `GITHUB_TOKEN` | Critical | Vercel / local `.env.local` | Server-only. Never logged, returned in API responses, or prefixed with `NEXT_PUBLIC_`. |
-| `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH`, `GITHUB_DATA_FILE` | Internal config | Server env vars | Server-only. |
+| `DATABASE_URL` | Critical | Vercel / local `.env` | Server-only. Never logged, returned in API responses, or prefixed with `NEXT_PUBLIC_`. |
+| `KEEPALIVE_SECRET` | High | Vercel env + GitHub Actions Secret | Optional bearer token for `GET /api/health`; compared with `timingSafeEqual` and never logged or exposed to client code. |
 
 *(Note: `TASKRY_ACCESS_PASSWORD` and `TASKRY_SESSION_SECRET` are omitted because app-level auth was removed by user decision.)*
 
