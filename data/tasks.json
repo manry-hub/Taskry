@@ -1,24 +1,1449 @@
 {
   "schemaVersion": 1,
   "metadata": {
-    "createdAt": "2026-12-08T01:31:32.578Z",
-    "updatedAt": "2026-12-08T01:31:32.578Z"
+    "createdAt": "2026-12-06T07:17:45.263Z",
+    "updatedAt": "2026-12-08T01:32:29.298Z"
   },
   "settings": {
-    "theme": "system",
-    "weekStartsOn": "monday",
+    "theme": "light",
+    "weekStartsOn": "today",
     "timeFormat": "24h",
     "showCalendar": true,
     "showCustomLists": true,
-    "autoMoveOldTasks": false,
+    "autoMoveOldTasks": true,
     "moveCompletedToBottom": true,
     "moveCompletedSubtasksToBottom": true,
-    "calendarColumns": 7,
+    "calendarColumns": 4,
     "customListColumns": 1,
     "pomodoroFocusMinutes": 25,
     "pomodoroBreakMinutes": 5
   },
-  "lists": [],
-  "tasks": [],
-  "notes": []
+  "lists": [
+    {
+      "id": "5b3ffb22-665c-477e-b777-177c08c84ee0",
+      "name": "tes",
+      "color": "#3b82f6",
+      "icon": null,
+      "position": 0,
+      "createdAt": "2026-12-06T07:38:18.241Z",
+      "updatedAt": "2026-12-06T07:38:18.241Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "6c621755-38be-4fd9-9055-44e74ff5573b",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-08",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "d0df1a97-1829-4af4-9aba-06d0e105004f",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:37.875Z",
+          "updatedAt": "2026-12-06T13:18:37.875Z"
+        },
+        {
+          "id": "4fb2b924-1315-4214-a322-16aedbaad65d",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:39.142Z",
+          "updatedAt": "2026-12-06T13:18:39.142Z"
+        }
+      ],
+      "recurringRule": null,
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:32.303Z",
+      "updatedAt": "2026-12-08T01:23:19.441Z"
+    },
+    {
+      "id": "fcf30515-01fd-48be-8491-04ca538595d8",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-08",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "b9f263aa-3ee0-480a-9e60-f1e8e2bad408",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "21a6773c-48d3-4c87-b05b-34208644f41e",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": null,
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T16:53:44.889Z"
+    },
+    {
+      "id": "35de151d-3c05-4961-9684-fd7eec7b7231",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-10",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "d2398c73-f96f-46ed-95c7-0dacdcf8490b",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "1556d720-c89e-4a5b-b766-1930905c66b0",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "9e99bd40-6149-4250-a3cb-c9f9dbaf464c",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-11",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "85eea819-2681-400a-af71-3d03c97ac426",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "dfe8cd1c-dab0-4536-8a2b-17c0da16cc91",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "41e5f2dd-3068-458e-85ce-542abcef2f1e",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-12",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "2eaf269a-57ec-48bb-a433-5aa9fa6a2bfe",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "b84e5f72-b112-4a4f-ae38-753b2d7f9e78",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "620bfcd0-af0b-49cd-8304-6adb7d30d9b7",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-13",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "df424c24-e0d4-4c2c-b0dd-c029f08e0691",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "e2bd3540-c59d-441f-9a11-198331f503fe",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "18ce1459-b79f-415a-bdf7-a8c68ef0c1cf",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-14",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "43e6f12a-c602-4952-a0f8-52c6a25cd88b",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "75b4781d-3640-4f20-8f39-31372e1615c9",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "d7d72b9d-40af-43ee-aaba-08d89cb80259",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-15",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "ebe85560-99a7-4559-9103-102bd6643ad1",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "621e638c-4a3b-47b3-a49c-b9e7a34caf9a",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "dc66c9f5-b3af-4aca-acf9-86c7c20518ed",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-16",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "6c7d3766-a16b-4c36-96ed-2cc20a679901",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "7c401c04-e1ca-4b9b-9978-5b66f21159ea",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "bcd2ae7b-f2b0-4799-a092-836024773475",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-17",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "23cc94cc-4891-4117-81ad-7aca60be741e",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "48faa006-9851-42fe-a3cd-6ae86d3d98b8",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "78706836-3d53-4da2-9608-78bf84b846ff",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-18",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "2cc0b790-903e-45e6-9a09-a7fb94a5cf9f",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "9864b2ca-ea12-47ce-b842-f1af50ddffbf",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "7445a1eb-8813-470e-8c43-3600acce33eb",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-19",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "b93f32b0-dbd0-499e-84e7-bc3254b89669",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "d0ff881c-704a-4d05-9503-36067fc3c039",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "72e898a5-d9a5-46b7-a1f7-c6eeb0b3a5cd",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-20",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "d01fac96-adaa-43d9-a5b3-baf621a637c4",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "4d89115f-0417-4799-9843-3a90a4550aa5",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "33805272-5c65-4cb1-9c81-1a98c6a4c215",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-21",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "859d4447-59de-44e6-a4ad-2cb175595336",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "2bb1a652-f8c2-4dc8-94ea-956bcb811159",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "a3e01446-e012-4c0a-b5c1-b7dcfe037666",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-22",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "e0b42f98-cc2d-4ec6-99ae-3c0b9717ec01",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "eb812aea-0d00-4a7a-85e8-7a4d11d6482f",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "df8c5584-0d81-4907-a779-c6ed84ec05af",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-23",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "176d1dac-21b6-40a3-8780-95a609617e94",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "b673c49e-dcb6-41f3-adde-2c8bcb61f3e8",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "6ec7e5b0-9d08-4781-8808-f8587254a522",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-24",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "24bad7ed-456b-42c3-a9e9-04cfb11c2a6f",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "0ed16f93-610f-4800-b1a2-35fe459c3fcc",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "9bc0944e-8d3e-4ad9-858e-b26f0ec4dac3",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-25",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "ba69dddc-1673-42f8-b516-4d6c709332df",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "3d98fd51-f656-4035-8ca1-0c6834939442",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "b040685b-93df-4ce3-a7b6-a46f7404c5e1",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-26",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "59fc822d-dba9-4c70-b9d1-e2a6dc36a3fa",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "defb3c75-6dbe-48df-a116-f6efe4e6e73e",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "09810da4-4361-42e0-82c4-5daa4434f333",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-27",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "83ab5889-fdbc-47ec-9581-1cb849c544ad",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "9d8aa24a-87b6-4e17-886a-9c7c3e5c9ae9",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "41a31b56-6e1a-4ab9-a0c6-e591464ec107",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-28",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "184a9da2-3fbf-4de3-8cf3-b0fcf53eb3c2",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "ed8f5b70-08fe-4aa0-8b11-c93c28fb2883",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "7df047a5-1ca2-4918-bb13-fcbc3dd72dbd",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-29",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "76d08696-2e1c-415e-ae91-7daddb0c40a9",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "d7280491-3dd2-48f6-9d04-603bc4efb21b",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "a737506a-2a56-4c72-9e62-e9fbd5a66b1a",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-30",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "e08f1059-93be-4efc-b873-d01cafd122e7",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "787ab29e-e684-4466-8cdc-1f26a097dd21",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "dcbb457a-b109-4038-88e9-333ccdf2dc3e",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-31",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "dee026a9-4e3f-4f2b-beed-42763fbf78d4",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "8d77293b-ee14-4840-99a8-70d4714d4205",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "ef31e28f-8132-4ea4-8992-ffe031685bb0",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-01",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "49aeba3a-aacf-460e-a4f7-d0db8f452135",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "e0d2bb3f-7b6f-4d57-92a6-17170ef7780b",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "d2205d12-c6d2-42e2-827b-b24047e8cf4e",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-02",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "dfe8f5d2-3062-4238-aef0-da4f994b32a6",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "f652ce71-c717-43a2-8f7a-9ce99062146c",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "1a271e6e-586c-40f0-82c2-3051c1465c4d",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-03",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "2edfd4fa-47a9-48fe-a31f-2d944312f6fd",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "55b909b8-884d-4cfd-813a-9280ff6e5539",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "a206bc72-75b3-49c6-a42d-5cdf3409e1ad",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-04",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "faeba4c9-b4b8-44f3-b166-307a2dc11c90",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "6c8a1c2a-8b12-46ec-af06-57d63d752f88",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "ae82c865-84bf-4f23-8b53-db24e4b2bbe8",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-05",
+      "startTime": null,
+      "endTime": null,
+      "priority": "medium",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [
+        {
+          "id": "feecb787-5043-4b74-8910-92531a53a7bf",
+          "title": "tes",
+          "completed": false,
+          "position": 0,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        },
+        {
+          "id": "be547840-8429-4b20-9891-96190242f173",
+          "title": "tes",
+          "completed": false,
+          "position": 1,
+          "createdAt": "2026-12-06T13:18:47.175Z",
+          "updatedAt": "2026-12-06T13:18:47.175Z"
+        }
+      ],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:18:47.175Z",
+      "updatedAt": "2026-12-06T13:18:47.175Z"
+    },
+    {
+      "id": "b1482078-db44-443b-88b5-0f5010db4a19",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-13",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "monthly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:01.249Z",
+      "updatedAt": "2026-12-06T13:23:58.990Z"
+    },
+    {
+      "id": "2acf9fe3-049b-436e-a2d3-1901ffd763fa",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-06",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:06.673Z",
+      "updatedAt": "2026-12-06T13:23:06.673Z"
+    },
+    {
+      "id": "58fc7229-a7d6-4bb3-9664-1b3d342fe3d8",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-07",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:06.673Z",
+      "updatedAt": "2026-12-06T13:23:06.673Z"
+    },
+    {
+      "id": "93ea1940-c356-4903-9c9e-c59ff4fbe4cd",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-08",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:06.673Z",
+      "updatedAt": "2026-12-06T13:23:06.673Z"
+    },
+    {
+      "id": "fe39f6c9-7794-4746-9b6b-08f2e60ffff9",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-09",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:06.673Z",
+      "updatedAt": "2026-12-06T13:23:06.673Z"
+    },
+    {
+      "id": "4b58ce8f-a8e4-4fef-878b-61b0193ae170",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-10",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:06.673Z",
+      "updatedAt": "2026-12-06T13:23:06.673Z"
+    },
+    {
+      "id": "682f78d5-f58a-476b-88b6-d980fd9e8d95",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-11",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:06.673Z",
+      "updatedAt": "2026-12-06T13:23:06.673Z"
+    },
+    {
+      "id": "b2aac7ed-9502-4423-bce6-58342fdbd663",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-12",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "daily",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:06.673Z",
+      "updatedAt": "2026-12-06T13:23:06.673Z"
+    },
+    {
+      "id": "91f4bd28-3034-49c1-b422-132409abf774",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-20",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:46.910Z",
+      "updatedAt": "2026-12-06T13:23:46.910Z"
+    },
+    {
+      "id": "84a3017f-19e1-4307-ae14-b5b70cf9a25b",
+      "title": "tes",
+      "description": "",
+      "date": "2026-12-27",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:46.910Z",
+      "updatedAt": "2026-12-06T13:23:46.910Z"
+    },
+    {
+      "id": "c83b2c88-d7e2-4b1b-9a98-b45093952cea",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-03",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:46.910Z",
+      "updatedAt": "2026-12-06T13:23:46.910Z"
+    },
+    {
+      "id": "c30f5a01-a289-48fe-ba1b-892b891dac46",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-10",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 1,
+      "createdAt": "2026-12-06T13:23:46.910Z",
+      "updatedAt": "2026-12-06T13:23:46.910Z"
+    },
+    {
+      "id": "c99f5950-48e0-47c9-8b43-8a9a31d32954",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-13",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:24:12.311Z",
+      "updatedAt": "2026-12-06T13:24:17.592Z"
+    },
+    {
+      "id": "7db7f0cd-25dc-4585-9d35-0f0e7e849cd4",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-20",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": null,
+      "position": 0,
+      "createdAt": "2026-12-06T13:24:17.592Z",
+      "updatedAt": "2026-12-06T13:24:31.625Z"
+    },
+    {
+      "id": "c1dad474-fb18-46b5-842c-30c643d9601e",
+      "title": "tes",
+      "description": "",
+      "date": "2027-01-27",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:24:17.592Z",
+      "updatedAt": "2026-12-06T13:24:17.592Z"
+    },
+    {
+      "id": "754d2abf-45bc-4519-800a-ef868d030ba4",
+      "title": "tes",
+      "description": "",
+      "date": "2027-02-03",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:24:17.592Z",
+      "updatedAt": "2026-12-06T13:24:17.592Z"
+    },
+    {
+      "id": "92a0bed6-65ee-4987-bd94-a778d2cc6db3",
+      "title": "tes",
+      "description": "",
+      "date": "2027-02-10",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1
+      },
+      "position": 0,
+      "createdAt": "2026-12-06T13:24:17.592Z",
+      "updatedAt": "2026-12-06T13:24:17.592Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "1cff1338-1216-47e6-bb92-08f0f65c064b",
+      "title": "tes",
+      "content": "# TASKRY — Product Requirements & Technical Implementation Specification\n\n## 1. Project Overview\n\nBuild a modern, minimalist, privacy-focused productivity application named **Taskry**.\n\nInspired by WeekToDo:\nhttps://github.com/manuelernestog/weektodo\n\nTaskry is a web-based Progressive Web Application (PWA), not a desktop application.\n\nTaskry combines two primary productivity modules:\n\n1. **Tasks** — Weekly task planning and task management.\n2. **Notes** — Personal note-taking and knowledge organization.\n\n### Product Philosophy\n\n- Minimalist and distraction-free.\n- Privacy-focused.\n- Offline-capable.\n- No conventional database.\n- JSON file-based persistent storage.\n- Easy deployment to Vercel.\n- Installable as a PWA.\n- Responsive across desktop, tablet, and mobile.\n\n## 2. Technology Stack\n\n- Next.js App Router.\n- TypeScript (strict mode).\n- Tailwind CSS.\n- shadcn/ui.\n- Lucide React.\n- dnd-kit.\n- Zod.\n- GitHub Contents API.\n- IndexedDB for offline cache.\n- Web App Manifest.\n- Service Worker.\n- Vercel.\n\nUse compatible stable package versions.\n\n## 3. Core Architecture\n\nImplement a lightweight JSON-based architecture without a conventional database.\n\n### Primary Storage\n\nUse a private GitHub repository as persistent JSON storage.\n\nRepository structure:\n\ntaskry-data/\n  data/\n    tasks.json\n    notes.json\n  README.md\n\nGitHub Contents API is responsible for reading and updating these files.\n\n### Storage Rules\n\n- GitHub JSON files are the canonical persistent data source.\n- All GitHub operations must go through protected Next.js Route Handlers.\n- Never expose GitHub tokens to the browser.\n- Never rely on Vercel runtime filesystem persistence.\n- IndexedDB is used for local caching and pending synchronization.\n- No PostgreSQL, MySQL, MongoDB, Redis, Prisma, or other conventional database infrastructure.\n\n### Environment Variables\n\nGITHUB_TOKEN=\nGITHUB_OWNER=\nGITHUB_REPO=\nGITHUB_BRANCH=main\n\nGITHUB_TASKS_FILE=data/tasks.json\nGITHUB_NOTES_FILE=data/notes.json\n\nTASKRY_ACCESS_PASSWORD=\nTASKRY_SESSION_SECRET=\n\nAll secrets must remain server-side.\n\nNever expose secrets using NEXT_PUBLIC environment variables.\n\n## 4. Data Architecture\n\nMaintain separate JSON documents for tasks and notes.\n\nThis separation makes the application easier to maintain and reduces unnecessary updates to unrelated data.\n\n### A. Tasks JSON\n\nExample:\n\n{\n  \"schemaVersion\": 1,\n  \"metadata\": {\n    \"createdAt\": \"ISO_DATE\",\n    \"updatedAt\": \"ISO_DATE\"\n  },\n  \"settings\": {\n    \"theme\": \"system\",\n    \"weekStartsOn\": 1,\n    \"timeFormat\": \"24h\"\n  },\n  \"lists\": [],\n  \"tasks\": []\n}\n\n### Task Model\n\n- id\n- title\n- description\n- date\n- startTime\n- endTime\n- priority\n- color\n- completed\n- listId\n- subtasks\n- recurringRule\n- position\n- createdAt\n- updatedAt\n\n### Task List Model\n\n- id\n- name\n- color\n- icon\n- position\n- createdAt\n- updatedAt\n\n### B. Notes JSON\n\nExample:\n\n{\n  \"schemaVersion\": 1,\n  \"metadata\": {\n    \"createdAt\": \"ISO_DATE\",\n    \"updatedAt\": \"ISO_DATE\"\n  },\n  \"notes\": [\n    {\n      \"id\": \"unique-id\",\n      \"title\": \"Example Note\",\n      \"content\": \"# My Notes\\n\\nNote content...\",\n      \"format\": \"markdown\",\n      \"tags\": [\"university\", \"ideas\"],\n      \"color\": \"default\",\n      \"isPinned\": false,\n      \"isArchived\": false,\n      \"linkedTaskIds\": [],\n      \"createdAt\": \"ISO_DATE\",\n      \"updatedAt\": \"ISO_DATE\"\n    }\n  ]\n}\n\n### Note Model\n\nEach note must support:\n\n- id\n- title\n- content\n- format\n- tags\n- color\n- isPinned\n- isArchived\n- linkedTaskIds\n- createdAt\n- updatedAt\n\nUse stable unique identifiers and ISO 8601 timestamps.\n\nValidate every JSON document using Zod before saving or importing.\n\n## 5. API Architecture\n\nImplement protected Next.js Route Handlers.\n\n### Tasks API\n\nGET /api/tasks\n- Retrieve tasks.json from GitHub.\n- Return parsed data and current file SHA.\n\nPUT /api/tasks\n- Validate incoming data.\n- Update tasks.json through GitHub Contents API.\n- Create a Git commit.\n- Return the updated SHA.\n\n### Notes API\n\nGET /api/notes\n- Retrieve notes.json from GitHub.\n- Return parsed notes and current file SHA.\n\nPUT /api/notes\n- Validate incoming notes document.\n- Update notes.json through GitHub Contents API.\n- Create a Git commit.\n- Return updated data and SHA.\n\n### Authentication API\n\nPOST /api/auth/login\n- Validate access password.\n- Create secure session.\n\nPOST /api/auth/logout\n- Clear session.\n\nGET /api/auth/session\n- Validate current session.\n\nProtect all data endpoints using server-validated authentication.\n\nUse secure HttpOnly cookies, SameSite protection, and appropriate production security settings.\n\n## 6. Data Synchronization\n\nImplement a reliable synchronization architecture.\n\n### Autosave\n\n- Automatically save task modifications.\n- Automatically save note modifications.\n- Debounce rapid changes.\n- Avoid unnecessary GitHub commits.\n- Display Saving, Saved, Offline, and Error states.\n- Maintain separate synchronization states for tasks and notes.\n\n### Write Queue\n\nImplement a write queue for each JSON document.\n\nRequirements:\n\n- Serialize writes to the same file.\n- Batch rapid modifications.\n- Prevent overlapping GitHub updates.\n- Avoid duplicate commits.\n- Preserve pending modifications.\n- Handle failures without losing local changes.\n\n### Concurrency Control\n\nUse GitHub file SHA for optimistic concurrency control.\n\nImplement:\n\n- SHA validation.\n- Conflict detection.\n- HTTP 409 handling.\n- Refetching latest document.\n- Safe conflict reconciliation.\n- Explicit conflict notification.\n\nNever blindly overwrite newer data.\n\n### Offline Support\n\nUse IndexedDB for:\n\n- Cached tasks.\n- Cached notes.\n- Pending task changes.\n- Pending note changes.\n- Synchronization metadata.\n\nWhen offline:\n\n- Users can access previously synchronized data.\n- Users can create and edit tasks.\n- Users can create and edit notes.\n- All modifications remain locally available.\n- Pending changes synchronize when connectivity returns.\n\nNever discard unsynchronized changes.\n\n## 7. Authentication\n\nTaskry is initially a single-user personal application.\n\nRequirements:\n\n- Password-based application access.\n- Password stored in environment variables.\n- Secure server-side validation.\n- Signed session cookies.\n- Login and logout functionality.\n- Rate limiting or brute-force protection.\n- Protected task and notes endpoints.\n\nDo not implement multi-user account management in the MVP.\n\n## 8. Core Modules\n\n### A. Weekly Planner\n\n- Seven-day weekly planner.\n- Monday to Sunday layout.\n- Current week navigation.\n- Previous and next week.\n- Today button.\n- Highlight current day.\n- Tasks grouped by date.\n- Drag and drop between days.\n- Add tasks directly from day columns.\n- Daily completion indicators.\n- Completed and pending task counts.\n\n### B. Task Management\n\n- Create tasks.\n- Edit tasks.\n- Delete tasks.\n- Duplicate tasks.\n- Mark completed.\n- Priority levels.\n- Custom colors.\n- Scheduled times.\n- Markdown descriptions.\n- Due dates.\n- Assign custom lists.\n- Drag-and-drop ordering.\n\n### C. Subtasks\n\n- Create subtasks.\n- Edit and delete subtasks.\n- Mark subtasks completed.\n- Display completion progress.\n- Automatically calculate progress.\n\n### D. Custom Lists\n\nProvide customizable lists such as:\n\n- Personal.\n- University.\n- Work.\n- Projects.\n- Learning.\n\nUsers can create, rename, delete, reorder, and customize lists.\n\n### E. Recurring Tasks\n\nSupport:\n\n- Daily.\n- Weekly.\n- Monthly.\n- Selected weekdays.\n- Custom intervals.\n\nAvoid duplicate recurring occurrences.\n\n### F. Notes Management\n\nNotes must be a first-class application module, independent of task descriptions.\n\n#### Notes Workspace\n\nCreate a dedicated Notes page.\n\nUsers must be able to:\n\n- View all notes.\n- Create new notes.\n- Edit existing notes.\n- Delete notes.\n- Duplicate notes.\n- Pin important notes.\n- Archive notes.\n- Restore archived notes.\n- Search notes.\n- Filter notes by tags.\n- Sort notes by creation date or last updated date.\n\n#### Note Editor\n\nImplement a distraction-free note editor.\n\nSupport:\n\n- Markdown formatting.\n- Headings.\n- Bold.\n- Italic.\n- Strikethrough.\n- Bullet lists.\n- Numbered lists.\n- Checklists.\n- Blockquotes.\n- Links.\n- Code blocks.\n- Horizontal dividers.\n\nProvide a live preview or intuitive formatting toolbar.\n\nThe editor must preserve Markdown content correctly.\n\nDo not store editor state only in React memory.\n\n#### Note Organization\n\nImplement:\n\n- Tags.\n- Custom note colors.\n- Pinned notes.\n- Archived notes.\n- Recently edited notes.\n- Search by title and content.\n\nPinned notes should appear before ordinary notes.\n\nArchived notes should not appear in the default Notes workspace.\n\nDeleted notes must require confirmation.\n\n#### Notes Auto Save\n\nAutomatically persist note changes.\n\nRequirements:\n\n- Debounced autosave.\n- Saving indicator.\n- Saved indicator.\n- Offline indicator.\n- Last updated timestamp.\n- Avoid commits when content has not changed.\n- Preserve unsynchronized changes.\n\nDo not create a GitHub commit for every keystroke.\n\n#### Link Notes to Tasks\n\nAllow notes to be associated with one or more tasks.\n\nRequirements:\n\n- Attach existing notes to tasks.\n- View linked notes from task details.\n- View linked tasks from note details.\n- Remove links without deleting the associated note or task.\n- Validate linkedTaskIds when importing data.\n\nDeleting a task must not automatically delete its linked notes.\n\nDeleting a note must not delete its linked tasks.\n\n### G. Productivity Overview\n\nDisplay:\n\n- Total tasks.\n- Completed tasks.\n- Pending tasks.\n- Overdue tasks.\n- Weekly completion percentage.\n- Total notes.\n- Recently updated notes.\n\nKeep analytics lightweight.\n\n### H. Search and Filtering\n\nTasks:\n- Search by title.\n- Filter by date.\n- Filter by list.\n- Filter by priority.\n- Filter by completion status.\n\nNotes:\n- Search by title and content.\n- Filter by tag.\n- Filter by pinned status.\n- Filter by archive status.\n- Sort by last updated date.\n\n## 9. UI/UX Design\n\nCreate a distinctive minimalist productivity interface.\n\nDesign inspiration:\n\n- WeekToDo.\n- Linear.\n- Todoist.\n- Notion.\n\nDo not copy their branding or exact layouts.\n\n### Desktop Sidebar\n\n**Workspace**\n- My Week.\n- Today.\n- Upcoming.\n- All Tasks.\n- Completed.\n\n**Notes**\n- All Notes.\n- Pinned.\n- Recent.\n- Archived.\n\n**Organization**\n- Custom Lists.\n- Tags.\n\n**Preferences**\n- Settings.\n\n### Main Workspace\n\nTasks:\n- Weekly planner.\n- Date range.\n- Week navigation.\n- Daily columns.\n- Task cards.\n\nNotes:\n- Notes workspace.\n- Search field.\n- New Note action.\n- Notes list or grid.\n- Pinned section.\n- Recent notes.\n- Note editor.\n\n### Note Card\n\nDisplay:\n\n- Note title.\n- Short content preview.\n- Tags.\n- Pin indicator.\n- Last updated timestamp.\n- Optional color indicator.\n\n### Note Editor Layout\n\n- Editable title.\n- Formatting toolbar.\n- Main writing area.\n- Autosave status.\n- Tag management.\n- Pin and archive actions.\n- Linked tasks section.\n\n### Responsive Design\n\nDesktop:\n- Persistent sidebar.\n- Seven-day weekly planner.\n- Notes list and editor layout.\n\nTablet:\n- Collapsible sidebar.\n- Responsive notes workspace.\n\nMobile:\n- Compact navigation.\n- Touch-friendly interactions.\n- Single-day or horizontally navigable planner.\n- Full-screen or responsive note editor.\n- No viewport-level horizontal overflow.\n\nSupport light and dark themes.\n\n## 10. PWA Requirements\n\n- Installable PWA.\n- Valid web manifest.\n- Application icons.\n- Standalone display mode.\n- Service Worker.\n- Offline application shell.\n- Cache static assets.\n- Local task and notes access.\n- Synchronization when connectivity returns.\n\nDo not assume Background Sync is available in all browsers.\n\nDo not cache privileged API responses in a shared Service Worker cache.\n\n## 11. JSON Backup and Restore\n\nProvide independent backup functionality.\n\n### Export\n\nAllow users to export:\n\n- Complete Taskry data.\n- Tasks only.\n- Notes only.\n\nUse versioned JSON documents.\n\n### Import\n\n- Select JSON file.\n- Parse and validate with Zod.\n- Check schema compatibility.\n- Display confirmation.\n- Support safe replacement or merge.\n- Preserve valid identifiers.\n- Save imported data to GitHub.\n- Never overwrite existing data without explicit confirmation.\n\n## 12. Engineering Requirements\n\n- Strict TypeScript.\n- No unnecessary dependencies.\n- Modular architecture.\n- Reusable components.\n- Separate business logic from presentation.\n- Centralized GitHub storage service.\n- Centralized validation.\n- Separate task and notes synchronization.\n- Proper loading, empty, and error states.\n- Accessible interactions.\n- Timezone-safe date handling.\n- Stable identifiers.\n- Reliable offline synchronization.\n- SHA-based concurrency protection.\n\nSuggested project structure:\n\nsrc/\n  app/\n    api/\n      auth/\n      tasks/\n      notes/\n    notes/\n    settings/\n    page.tsx\n\n  components/\n    layout/\n    planner/\n    tasks/\n    lists/\n    notes/\n      note-card.tsx\n      note-editor.tsx\n      note-toolbar.tsx\n      note-search.tsx\n      note-tags.tsx\n    settings/\n\n  lib/\n    github/\n      client.ts\n      storage.ts\n    auth/\n    db/\n      indexed-db.ts\n    sync/\n    validations/\n    utils/\n\n  hooks/\n    use-tasks.ts\n    use-notes.ts\n\n  types/\n    task.ts\n    note.ts\n\nAdjust the structure when appropriate.\n\n## 13. Development Workflow\n\nBefore implementation:\n\n1. Analyze the WeekToDo reference repository.\n2. Establish Taskry product requirements.\n3. Design tasks.json and notes.json schemas.\n4. Define GitHub storage architecture.\n5. Define authentication and security.\n6. Design synchronization and conflict handling.\n7. Define Notes user experience.\n8. Identify technical risks.\n9. Produce an implementation plan.\n\nWait for approval before major architectural changes.\n\nAfter approval:\n\n1. Initialize Next.js.\n2. Implement authentication.\n3. Implement GitHub JSON storage.\n4. Implement IndexedDB.\n5. Implement synchronization.\n6. Build weekly planner.\n7. Implement task CRUD.\n8. Implement subtasks and custom lists.\n9. Implement recurring tasks.\n10. Build Notes workspace.\n11. Implement note editor and Markdown.\n12. Implement tags, pinning, and archiving.\n13. Implement task-note linking.\n14. Implement JSON import/export.\n15. Implement PWA.\n16. Implement responsive UI.\n17. Run automated tests.\n18. Validate production deployment.\n\nDo not stop at a static UI prototype.\n\n## 14. Acceptance Criteria\n\nTaskry is complete when:\n\n- Users can authenticate.\n- Users can create, edit, and delete tasks.\n- Tasks persist to tasks.json.\n- Users can create, edit, and delete notes.\n- Notes persist to notes.json.\n- Notes support Markdown formatting.\n- Notes can be pinned, archived, searched, and tagged.\n- Notes can be linked to tasks.\n- Data survives browser refreshes and restarts.\n- The same data can be accessed from another authenticated device.\n- Offline modifications remain available.\n- Pending changes synchronize correctly.\n- Conflicts never silently overwrite newer data.\n- JSON import/export works independently for tasks and notes.\n- PWA installation works.\n- Responsive layouts work.\n- No external database is required.\n- Production deployment succeeds on Vercel.\n\n## 15. Final Product Goal\n\nDeliver Taskry as a production-ready, minimalist personal productivity application.\n\nTaskry combines weekly task management and personal note-taking into one cohesive workspace.\n\nIts primary storage must remain GitHub-hosted JSON files, with IndexedDB supporting local caching and offline operations.\n\nPrioritize usability, simplicity, reliability, privacy, and maintainability.\n\nDo not introduce unnecessary backend infrastructure or conventional databases.",
+      "pinned": false,
+      "color": null,
+      "createdAt": "2026-12-06T09:01:07.344Z",
+      "updatedAt": "2026-12-06T09:04:56.528Z"
+    }
+  ]
 }
