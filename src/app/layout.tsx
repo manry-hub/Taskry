@@ -17,8 +17,27 @@ export const metadata: Metadata = {
     template: "%s | Taskry",
   },
   description:
-    "Minimalist, privacy-focused, offline-capable weekly task planner backed by GitHub JSON storage.",
+    "Minimalist, privacy-focused, offline-capable weekly task planner.",
   applicationName: "Taskry",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [
+      {
+        url: "/icons/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Taskry",
+    statusBarStyle: "default",
+  },
 };
 
 interface RootLayoutProps {

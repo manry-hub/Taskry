@@ -79,10 +79,17 @@ export function TaskCard({
       style={style}
       {...(sortable ? attributes : {})}
       {...(sortable ? listeners : {})}
+      onContextMenu={(event) => {
+        if (sortable) {
+          event.preventDefault();
+        }
+      }}
       className={cn(
         "group relative rounded-md border border-border bg-card p-2.5 text-card-foreground transition-colors hover:border-foreground/25",
-        sortable && "cursor-grab touch-manipulation select-none active:cursor-grabbing",
-        isDragging && "z-20 opacity-75 shadow-md",
+        sortable &&
+          "cursor-grab select-none [-webkit-touch-callout:none] active:cursor-grabbing",
+        sortable && (isDragging ? "touch-none" : "touch-pan-y"),
+        isDragging && "z-20 opacity-40 shadow-md",
         task.completed && "opacity-65",
       )}
     >
