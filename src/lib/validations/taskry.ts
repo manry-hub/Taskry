@@ -44,6 +44,7 @@ export const taskSchema = z.object({
   subtasks: z.array(subtaskSchema),
   recurringRule: recurringRuleSchema.nullable(),
   recurringGroupId: z.string().min(1).nullable().default(null),
+  link: z.string().max(2048).nullable().default(null),
   position: z.number(),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),

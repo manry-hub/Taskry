@@ -1,18 +1,23 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
   Check,
   Clock,
   Copy,
+  ExternalLink,
   Repeat,
+  Timer,
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   formatTaskTime,
+  getTaskTimeWindowStatus,
+  sanitizeExternalUrl,
   sortSubtasksWithCompletedLast,
 } from "@/lib/utils/settings-effects";
 import type { Task, TimeFormat } from "@/types/taskry";
@@ -63,6 +68,23 @@ export function TaskCard({
     data: { task },
   });
 
+  const hasTimeWindow = Boolean(
+    !task.completed && task.startTime && task.endTime,
+  );
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    if (!hasTimeWindow) return;
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [hasTimeWindow]);
+
+  const timeWindowStatus = hasTimeWindow
+    ? getTaskTimeWindowStatus(task.date, task.startTime, task.endTime, nowMs)
+    : null;
+
   const style = sortable
     ? {
         transform: CSS.Transform.toString(transform),
@@ -72,6 +94,17 @@ export function TaskCard({
 
   const completedSubtasks = task.subtasks.filter((s) => s.completed).length;
   const accentColor = task.color ?? null;
+  const safeLink = sanitizeExternalUrl(task.link);
+  const formattedStart = formatTaskTime(task.startTime, timeFormat);
+  const formattedEnd = formatTaskTime(task.endTime, timeFormat);
+  const timeLabel =
+    formattedStart && formattedEnd
+      ? `${formattedStart}–${formattedEnd}`
+      : formattedStart
+        ? formattedStart
+        : formattedEnd
+          ? `Until ${formattedEnd}`
+          : null;
 
   return (
     <div
@@ -139,12 +172,44 @@ export function TaskCard({
               </Badge>
             ) : null}
 
-            {task.startTime ? (
+            {timeLabel ? (
               <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                 <Clock className="h-3 w-3" />
-                {formatTaskTime(task.startTime, timeFormat)}
-                {task.endTime ? `–${formatTaskTime(task.endTime, timeFormat)}` : ""}
+                {timeLabel}
               </span>
+            ) : null}
+
+            {timeWindowStatus ? (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums",
+                  timeWindowStatus.status === "active" &&
+                    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+                  timeWindowStatus.status === "upcoming" &&
+                    "bg-muted text-muted-foreground",
+                  timeWindowStatus.status === "ended" &&
+                    "bg-destructive/10 text-destructive",
+                )}
+              >
+                <Timer className="h-2.5 w-2.5" />
+                {timeWindowStatus.label}
+              </span>
+            ) : null}
+
+            {safeLink ? (
+              <a
+                href={safeLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open link for ${task.title}`}
+                title={safeLink}
+                onClick={(event) => event.stopPropagation()}
+                onPointerDown={(event) => event.stopPropagation()}
+                onTouchStart={(event) => event.stopPropagation()}
+                className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[11px] text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ExternalLink className="h-3 w-3" />
+              </a>
             ) : null}
 
             {task.subtasks.length > 0 ? (
