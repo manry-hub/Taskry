@@ -30,9 +30,11 @@ interface WeeklyBoardProps {
   tasks: Task[];
   calendarColumns?: number;
   moveCompletedToBottom?: boolean;
+  moveCompletedSubtasksToBottom?: boolean;
   timeFormat?: TimeFormat;
   onCreateTask: (input: { title: string; date: string }) => void;
   onToggleComplete: (taskId: string) => void;
+  onToggleSubtask?: (taskId: string, subtaskId: string) => void;
   onEditTask: (task: Task) => void;
   onDuplicateTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
@@ -48,8 +50,10 @@ interface DayColumnProps {
   isToday: boolean;
   tasks: Task[];
   timeFormat: TimeFormat;
+  moveCompletedSubtasksToBottom: boolean;
   onCreateTask: (input: { title: string; date: string }) => void;
   onToggleComplete: (taskId: string) => void;
+  onToggleSubtask?: (taskId: string, subtaskId: string) => void;
   onEditTask: (task: Task) => void;
   onDuplicateTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
@@ -60,8 +64,10 @@ function DayColumn({
   isToday,
   tasks,
   timeFormat,
+  moveCompletedSubtasksToBottom,
   onCreateTask,
   onToggleComplete,
+  onToggleSubtask,
   onEditTask,
   onDuplicateTask,
   onDeleteTask,
@@ -128,7 +134,10 @@ function DayColumn({
                 task={task}
                 timeFormat={timeFormat}
                 sortable
+                showSubtasks
+                moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
                 onToggleComplete={onToggleComplete}
+                onToggleSubtask={onToggleSubtask}
                 onEdit={onEditTask}
                 onDuplicate={onDuplicateTask}
                 onDelete={onDeleteTask}
@@ -164,9 +173,11 @@ export function WeeklyBoard({
   tasks,
   calendarColumns = 7,
   moveCompletedToBottom = true,
+  moveCompletedSubtasksToBottom = true,
   timeFormat = "24h",
   onCreateTask,
   onToggleComplete,
+  onToggleSubtask,
   onEditTask,
   onDuplicateTask,
   onDeleteTask,
@@ -248,8 +259,10 @@ export function WeeklyBoard({
               isToday={dateIso === todayIso}
               tasks={dayTasks}
               timeFormat={timeFormat}
+              moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
               onCreateTask={onCreateTask}
               onToggleComplete={onToggleComplete}
+              onToggleSubtask={onToggleSubtask}
               onEditTask={onEditTask}
               onDuplicateTask={onDuplicateTask}
               onDeleteTask={onDeleteTask}

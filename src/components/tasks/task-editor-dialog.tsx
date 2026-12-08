@@ -27,6 +27,16 @@ const ACCENT_COLOR_PRESETS = [
   { label: "Cyan", value: "#06b6d4" },
 ];
 
+const WEEKDAY_OPTIONS = [
+  { label: "Sun", value: 0 },
+  { label: "Mon", value: 1 },
+  { label: "Tue", value: 2 },
+  { label: "Wed", value: 3 },
+  { label: "Thu", value: 4 },
+  { label: "Fri", value: 5 },
+  { label: "Sat", value: 6 },
+];
+
 interface TaskEditorDialogProps {
   task: Task | null;
   timeFormat?: TimeFormat;
@@ -34,6 +44,7 @@ interface TaskEditorDialogProps {
   onClose: () => void;
   onSave: (taskId: string, patch: Partial<Task>) => void;
   onDelete: (taskId: string) => void;
+  onDeleteSeries?: (taskId: string) => void;
 }
 
 /** Modal editor for full task details, Markdown notes, recurrence, and subtasks. */
@@ -44,6 +55,7 @@ export function TaskEditorDialog({
   onClose,
   onSave,
   onDelete,
+  onDeleteSeries,
 }: TaskEditorDialogProps) {
   if (!task) return null;
 
@@ -56,6 +68,7 @@ export function TaskEditorDialog({
       onClose={onClose}
       onSave={onSave}
       onDelete={onDelete}
+      onDeleteSeries={onDeleteSeries}
     />
   );
 }
@@ -67,6 +80,7 @@ function TaskEditorDialogInner({
   onClose,
   onSave,
   onDelete,
+  onDeleteSeries,
 }: {
   task: Task;
   timeFormat: TimeFormat;
@@ -74,6 +88,7 @@ function TaskEditorDialogInner({
   onClose: () => void;
   onSave: (taskId: string, patch: Partial<Task>) => void;
   onDelete: (taskId: string) => void;
+  onDeleteSeries?: (taskId: string) => void;
 }) {
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description);
@@ -89,6 +104,10 @@ function TaskEditorDialogInner({
   const [interval, setInterval] = useState(
     String(task.recurringRule?.interval ?? 1),
   );
+  const [daysOfWeek, setDaysOfWeek] = useState<number[]>(
+    task.recurringRule?.daysOfWeek ?? [1, 2, 3, 4, 5],
+  );
+  const [endDate, setEndDate] = useState(task.recurringRule?.endDate ?? "");
   const [subtasks, setSubtasks] = useState<Subtask[]>(task.subtasks);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
 
@@ -145,6 +164,8 @@ function TaskEditorDialogInner({
           : {
               frequency,
               interval: Math.max(1, Number.parseInt(interval, 10) || 1),
+              ...(frequency === "weekdays" ? { daysOfWeek } : {}),
+              endDate: endDate || null,
             },
       subtasks,
     });
@@ -316,7 +337,55 @@ function TaskEditorDialogInner({
               />
             </div>
           ) : null}
+          {frequency !== "none" ? (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                End Date (optional)
+              </label>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
+          ) : null}
         </div>
+
+        {frequency === "weekdays" ? (
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+              Selected Weekdays
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {WEEKDAY_OPTIONS.map((day) => {
+                const selected = daysOfWeek.includes(day.value);
+                return (
+                  <button
+                    key={day.value}
+                    type="button"
+                    onClick={() =>
+                      setDaysOfWeek((prev) =>
+                        prev.includes(day.value)
+                          ? prev.length > 1
+                            ? prev.filter((d) => d !== day.value)
+                            : prev
+                          : [...prev, day.value].sort((a, b) => a - b),
+                      )
+                    }
+                    className={cn(
+                      "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-muted-foreground hover:bg-accent",
+                    )}
+                  >
+                    {day.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
 
         <div>
           <div className="mb-1 flex items-center justify-between">
@@ -414,18 +483,34 @@ function TaskEditorDialogInner({
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-border pt-3">
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              onDelete(task.id);
-              onClose();
-            }}
-          >
-            Delete Task
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                onDelete(task.id);
+                onClose();
+              }}
+            >
+              Delete Task
+            </Button>
+            {task.recurringRule && onDeleteSeries ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="border-destructive/40 text-destructive hover:bg-destructive/10"
+                onClick={() => {
+                  onDeleteSeries(task.id);
+                  onClose();
+                }}
+              >
+                Delete Series
+              </Button>
+            ) : null}
+          </div>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
