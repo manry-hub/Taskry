@@ -11,7 +11,7 @@
 | UI Components | shadcn/ui + Lucide React | `TBD (compatible stable)` | Accessible UI primitives and minimalist iconography |
 | Drag & Drop | dnd-kit | `TBD (compatible stable)` | Accessible task reordering and cross-day drag-and-drop on weekly board |
 | Validation | Zod | `TBD (compatible stable)` | Runtime schema validation for JSON documents, API payloads, and manual JSON import |
-| Primary Storage | GitHub Contents API | REST v3 | Canonical versioned `tasks.json` persistence in a private GitHub repository with SHA OCC |
+| Primary Storage | PostgreSQL (`pg`) | REST / SQL | Canonical `taskry_state` (`JSONB` + `version` OCC) persistence via `DATABASE_URL` |
 | Offline Cache & Queue | IndexedDB | Browser Standard API | Client-side offline task cache, last-known SHA store, and pending sync queue |
 | Package Manager | pnpm | `TBD (compatible stable)` | Deterministic dependency installation and workspace scripts |
 | PWA | Web App Manifest + `@serwist/next` (Serwist) | `TBD (compatible stable)` | Installable standalone app shell and static asset caching (excluding `/api/*`) |
@@ -19,7 +19,7 @@
 
 ## Non-Applicable / Excluded Layers
 
-- **Conventional Database (SQL/NoSQL):** Excluded by design (`PR-TI.md` Section 3). No PostgreSQL, MySQL, MongoDB, or Prisma.
+- **Conventional Database:** Now uses **PostgreSQL** (`pg`) per `ADR-004` (replacing GitHub Contents API).
 - **Server-Side Cache / Queue (Redis, BullMQ):** Excluded by design; debouncing and offline queuing occur client-side with IndexedDB.
 
 ## Open Questions

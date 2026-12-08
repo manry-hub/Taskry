@@ -1,12 +1,12 @@
 # ADR-001: Use GitHub Contents API with Private JSON File as Canonical Storage
 
-**Status:** `PROPOSED`  
+**Status:** `SUPERSEDED` (Superseded by [ADR-004](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/notes/ADR-004-postgresql-jsonb-storage.md) on `2026-12-08`)  
 **Date:** `2026-12-06`  
 **Decision Owners:** Taskry Architecture / Project Owner  
 **Addressed Concerns:** Zero database ops, privacy, data portability, low hosting cost  
 **Affected Views:** Context / Functional, Information, Deployment  
 **Supersedes:** None  
-**Superseded By:** None  
+**Superseded By:** [ADR-004](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/notes/ADR-004-postgresql-jsonb-storage.md)  
 
 ---
 
