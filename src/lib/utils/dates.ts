@@ -61,20 +61,3 @@ export function formatDayHeader(iso: string): {
     monthShort: date.toLocaleDateString("en-US", { month: "short" }),
   };
 }
-
-/** Formats a human-readable date range label for a 7-day week. */
-export function formatWeekRange(days: string[]): string {
-  if (days.length === 0) return "";
-  const first = parseIsoDate(days[0]);
-  const last = parseIsoDate(days[days.length - 1]);
-  const firstLabel = first.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-  const lastLabel = last.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  return `${firstLabel} – ${lastLabel}`;
-}

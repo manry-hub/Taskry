@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Calendar, CheckCircle2, ChevronLeft, ChevronRight, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useDismissablePopover } from "@/hooks/use-dismissable-popover";
 import { cn } from "@/lib/utils";
 import {
   addDaysIso,
@@ -39,27 +40,9 @@ export function HeaderCalendarPopover({
 
   const todayIso = getTodayIsoDate();
   const startDay = resolveWeekStartDay(weekStartsOn);
+  const closePopover = useCallback(() => setOpen(false), []);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("mousedown", handleOutside);
-    window.addEventListener("keydown", handleEscape);
-    return () => {
-      window.removeEventListener("mousedown", handleOutside);
-      window.removeEventListener("keydown", handleEscape);
-    };
-  }, [open]);
+  useDismissablePopover(open, containerRef, closePopover);
 
   const tasksByDate = useMemo(() => {
     const map = new Map<string, { pending: Task[]; completed: Task[] }>();

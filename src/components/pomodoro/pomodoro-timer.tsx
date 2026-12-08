@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   Pause,
   Play,
@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { useDismissablePopover } from "@/hooks/use-dismissable-popover";
 import { usePomodoro } from "@/hooks/use-pomodoro";
 import { cn } from "@/lib/utils";
 import { clampPomodoroMinutes } from "@/lib/utils/pomodoro";
@@ -49,27 +50,9 @@ export function PomodoroTimer({
   const [draftFocus, setDraftFocus] = useState(String(focusMinutes));
   const [draftBreak, setDraftBreak] = useState(String(breakMinutes));
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const closeConfig = useCallback(() => setConfigOpen(false), []);
 
-  useEffect(() => {
-    if (!configOpen) return;
-    const handleOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setConfigOpen(false);
-      }
-    };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setConfigOpen(false);
-    };
-    window.addEventListener("mousedown", handleOutside);
-    window.addEventListener("keydown", handleEscape);
-    return () => {
-      window.removeEventListener("mousedown", handleOutside);
-      window.removeEventListener("keydown", handleEscape);
-    };
-  }, [configOpen]);
+  useDismissablePopover(configOpen, containerRef, closeConfig);
 
   const handleOpenConfig = () => {
     setDraftFocus(String(focusMinutes));
