@@ -1,14 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
-  checkDatabaseHealth,
-  DatabaseConfigError,
-  DatabaseStorageError,
-} from "@/lib/db/postgres";
-
-const NO_STORE_HEADERS = {
-  "Cache-Control": "no-store, max-age=0",
-};
+  handleDatabaseRouteError,
+  NO_STORE_HEADERS,
+} from "@/lib/db/api-errors";
+import { checkDatabaseHealth } from "@/lib/db/postgres";
 
 function isAuthorized(request: Request): boolean {
   const expectedSecret =
@@ -46,31 +42,6 @@ export async function GET(request: Request): Promise<NextResponse> {
     const status = await checkDatabaseHealth();
     return NextResponse.json(status, { status: 200, headers: NO_STORE_HEADERS });
   } catch (error: unknown) {
-    const errName = error instanceof Error ? error.name : "";
-
-    if (
-      error instanceof DatabaseConfigError ||
-      errName === "DatabaseConfigError"
-    ) {
-      return NextResponse.json(
-        { error: "Database service is not configured." },
-        { status: 503, headers: NO_STORE_HEADERS },
-      );
-    }
-
-    if (
-      error instanceof DatabaseStorageError ||
-      errName === "DatabaseStorageError"
-    ) {
-      return NextResponse.json(
-        { error: "Database storage error." },
-        { status: 502, headers: NO_STORE_HEADERS },
-      );
-    }
-
-    return NextResponse.json(
-      { error: "Unexpected server error." },
-      { status: 500, headers: NO_STORE_HEADERS },
-    );
+    return handleDatabaseRouteError(error);
   }
 }

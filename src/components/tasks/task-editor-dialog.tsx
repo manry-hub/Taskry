@@ -3,13 +3,13 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { TaskRecurrenceFields } from "@/components/tasks/task-recurrence-fields";
+import { TaskSubtasksEditor } from "@/components/tasks/task-subtasks-editor";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { sortSubtasksWithCompletedLast } from "@/lib/utils/settings-effects";
 import type {
   RecurrenceFrequency,
   Subtask,
@@ -25,16 +25,6 @@ const ACCENT_COLOR_PRESETS = [
   { label: "Violet", value: "#8b5cf6" },
   { label: "Rose", value: "#f43f5e" },
   { label: "Cyan", value: "#06b6d4" },
-];
-
-const WEEKDAY_OPTIONS = [
-  { label: "Sun", value: 0 },
-  { label: "Mon", value: 1 },
-  { label: "Tue", value: 2 },
-  { label: "Wed", value: 3 },
-  { label: "Thu", value: 4 },
-  { label: "Fri", value: 5 },
-  { label: "Sat", value: 6 },
 ];
 
 interface TaskEditorDialogProps {
@@ -303,89 +293,16 @@ function TaskEditorDialogInner({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Recurrence
-            </label>
-            <select
-              value={frequency}
-              onChange={(e) =>
-                setFrequency(e.target.value as RecurrenceFrequency | "none")
-              }
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="none">Does not repeat</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="weekdays">Weekdays (Mon–Fri)</option>
-              <option value="custom">Custom interval (days)</option>
-            </select>
-          </div>
-          {frequency !== "none" && frequency !== "weekdays" ? (
-            <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                Repeat Every (interval)
-              </label>
-              <Input
-                type="number"
-                min={1}
-                max={365}
-                value={interval}
-                onChange={(e) => setInterval(e.target.value)}
-              />
-            </div>
-          ) : null}
-          {frequency !== "none" ? (
-            <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                End Date (optional)
-              </label>
-              <Input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-              />
-            </div>
-          ) : null}
-        </div>
-
-        {frequency === "weekdays" ? (
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              Selected Weekdays
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {WEEKDAY_OPTIONS.map((day) => {
-                const selected = daysOfWeek.includes(day.value);
-                return (
-                  <button
-                    key={day.value}
-                    type="button"
-                    onClick={() =>
-                      setDaysOfWeek((prev) =>
-                        prev.includes(day.value)
-                          ? prev.length > 1
-                            ? prev.filter((d) => d !== day.value)
-                            : prev
-                          : [...prev, day.value].sort((a, b) => a - b),
-                      )
-                    }
-                    className={cn(
-                      "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
-                      selected
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-accent",
-                    )}
-                  >
-                    {day.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
+        <TaskRecurrenceFields
+          frequency={frequency}
+          interval={interval}
+          endDate={endDate}
+          daysOfWeek={daysOfWeek}
+          onFrequencyChange={setFrequency}
+          onIntervalChange={setInterval}
+          onEndDateChange={setEndDate}
+          onDaysOfWeekChange={setDaysOfWeek}
+        />
 
         <div>
           <div className="mb-1 flex items-center justify-between">
@@ -419,69 +336,15 @@ function TaskEditorDialogInner({
           )}
         </div>
 
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-            Subtasks ({subtasks.filter((s) => s.completed).length}/{subtasks.length})
-          </label>
-          <div className="space-y-1.5">
-            {sortSubtasksWithCompletedLast(
-              subtasks,
-              moveCompletedSubtasksToBottom,
-            ).map((sub) => (
-              <div
-                key={sub.id}
-                className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5"
-              >
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={sub.completed}
-                  onClick={() => handleToggleSubtask(sub.id)}
-                  className={cn(
-                    "flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border",
-                    sub.completed
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-muted-foreground/50",
-                  )}
-                >
-                  {sub.completed ? <Check className="h-3 w-3" /> : null}
-                </button>
-                <span
-                  className={cn(
-                    "flex-1 text-sm",
-                    sub.completed && "line-through text-muted-foreground",
-                  )}
-                >
-                  {sub.title}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Delete subtask ${sub.title}`}
-                  onClick={() => handleDeleteSubtask(sub.id)}
-                  className="text-muted-foreground hover:text-destructive"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 flex gap-2">
-            <Input
-              placeholder="Add subtask..."
-              value={newSubtaskTitle}
-              onChange={(e) => setNewSubtaskTitle(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAddSubtask();
-                }
-              }}
-            />
-            <Button type="button" variant="outline" onClick={handleAddSubtask}>
-              <Plus className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
+        <TaskSubtasksEditor
+          subtasks={subtasks}
+          newSubtaskTitle={newSubtaskTitle}
+          moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
+          onNewSubtaskTitleChange={setNewSubtaskTitle}
+          onAddSubtask={handleAddSubtask}
+          onToggleSubtask={handleToggleSubtask}
+          onDeleteSubtask={handleDeleteSubtask}
+        />
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <div className="flex items-center gap-2">

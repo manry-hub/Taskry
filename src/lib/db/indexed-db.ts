@@ -87,22 +87,3 @@ export async function saveLocalSyncState(
     tx.oncomplete = () => db.close();
   });
 }
-
-/** Clears local IndexedDB sync state. */
-export async function clearLocalSyncState(): Promise<void> {
-  if (typeof indexedDB === "undefined") {
-    return;
-  }
-
-  const db = await openTaskryDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    const store = tx.objectStore(STORE_NAME);
-    const request = store.delete(RECORD_KEY);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () =>
-      reject(request.error ?? new Error("Failed to clear IndexedDB state."));
-    tx.oncomplete = () => db.close();
-  });
-}
