@@ -3,14 +3,15 @@
 > **Status:** `PLANNING` — New Project Mode. Derived from [PR-TI.md](file:///home/ughway/Debiancode/Myprojects/Taskry/PR-TI.md#L43-L150) and [PR-TI.md](file:///home/ughway/Debiancode/Myprojects/Taskry/PR-TI.md#L218-L233).
 > **Purpose:** Data persistence blueprint covering storage topology, versioned JSON document schema, IndexedDB offline stores, relationships, and schema migration strategy.
 
-## 1. Storage Topology (Non-RDBMS Rationale)
+## 1. Storage Topology
 
-**Conventional RDBMS / NoSQL databases are NOT APPLICABLE to Taskry.** By architectural constraint (`PR-TI.md` Section 3), Taskry uses zero database servers or ORMs. Instead, persistence is split across two complementary stores:
+Taskry persists canonical state in **PostgreSQL** (`DATABASE_URL`, `taskry_state` table) per [ADR-004](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/notes/ADR-004-postgresql-jsonb-storage.md), paired with browser **IndexedDB** for offline resilience:
 
 | Store | Engine / Medium | Location / Identifier | Purpose |
 | --- | --- | --- | --- |
-| Canonical Store | Versioned JSON via GitHub Contents API | Private repo (`GITHUB_OWNER/GITHUB_REPO`, branch `GITHUB_BRANCH`, path `GITHUB_DATA_FILE`, default `data/tasks.json`) | Single source of truth, Git commit history, file SHA for optimistic concurrency control. |
-| Local Offline Store | Browser IndexedDB | Client browser origin | Offline read cache of latest JSON document, last-known remote `sha`, and pending-operation queue. |
+| Canonical Store | PostgreSQL (`pg`) | `taskry_state` (`id = 'default'`, `version`, `document JSONB`, `updated_at`) | Single source of truth, atomic `version` optimistic concurrency (`409` on mismatch), zero Vercel rebuilds. |
+| Daily Keep-Alive | GitHub Actions + `GET /api/health` | `SELECT version FROM taskry_state WHERE id = 'default'` | Once-daily read-only query with `0–30m` randomized jitter to keep Aiven PostgreSQL active without bumping `version`. |
+| Local Offline Store | Browser IndexedDB | Client browser origin | Offline read cache of latest JSON document, last-known remote `version` (`sha`), and pending-operation queue. |
 
 ---
 

@@ -81,8 +81,9 @@
 | Sync & Offline Engine | Frontend | Debounced autosave, no-op diff detection, online/offline listeners, `409` conflict handling | `src/lib/sync/`, `src/hooks/` |
 | Local Store (IndexedDB) | Frontend | Persistent offline cache of `tasks.json`, last known SHA, and pending mutation queue | `src/lib/db/indexed-db.ts` |
 | Service Worker & Manifest | Frontend (PWA) | Installability, static asset/app-shell caching via `@serwist/next`; excludes `/api/*` responses | `public/`, Serwist SW |
-| Tasks Route Handler | Backend (BFF) | `GET /api/tasks` (with auto-seed if missing) and `PUT /api/tasks` with Zod validation and SHA OCC | `src/app/api/tasks/` |
-| GitHub Storage Service | Backend (BFF) | Encapsulates GitHub Contents API read/commit operations using server-side `GITHUB_TOKEN` | `src/lib/github/client.ts`, `src/lib/github/storage.ts` |
+| Tasks Route Handler | Backend (BFF) | `GET /api/tasks` (with auto-seed if missing) and `PUT /api/tasks` with Zod validation and version OCC | `src/app/api/tasks/` |
+| Health Route Handler | Backend (BFF) | `GET /api/health` read-only PostgreSQL keep-alive (`SELECT version`) with optional `KEEPALIVE_SECRET` bearer guard | `src/app/api/health/` |
+| PostgreSQL Storage Service | Backend (BFF) | Encapsulates `pg` pool, Aiven SSL handling, and `taskry_state` read/write/health queries via `DATABASE_URL` | `src/lib/db/postgres.ts` |
 | Shared Schema Validation | Shared | Zod schemas for JSON document (`schemaVersion: 1`), tasks, lists, subtasks, import validation | `src/lib/validations/`, `src/types/` |
 
 *(Exact package versions and role assignments live in [TECHNOLOGYSTACK.md](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/dev/sdd/TECHNOLOGYSTACK.md).)*
@@ -93,8 +94,9 @@
 
 - **App Router Pages:** Main workspace (`src/app/page.tsx`) and settings/backup views.
 - **API Route Prefix:** `/api/*` Next.js Route Handlers:
-  - `GET /api/tasks` — fetches latest `tasks.json` + current GitHub file `sha` (auto-seeding an empty `schemaVersion: 1` document if missing).
-  - `PUT /api/tasks` — validates payload via Zod and updates `tasks.json` with expected `sha`.
+  - `GET /api/tasks` — fetches latest `TaskryDocument` + current `version` (`sha`) from PostgreSQL `taskry_state` (auto-seeding an empty `schemaVersion: 1` document if missing).
+  - `PUT /api/tasks` — validates payload via Zod and updates `taskry_state` atomically with expected `version` (`409` on mismatch).
+  - `GET /api/health` — lightweight read-only PostgreSQL check (`SELECT version`) for daily keep-alive, optionally protected by `KEEPALIVE_SECRET`.
 - **Access Model:** App-level `/api/auth/*` routes are omitted by user decision (2026-12-06); deploy behind Vercel Deployment Protection if public access must be restricted.
 - **CORS / Same-Origin:** Same-origin BFF architecture under Vercel; no cross-origin wildcard access required.
 
@@ -172,7 +174,7 @@
 
 | # | Decision | Addressed Concerns | Affected Views | Rationale | ADR |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Use GitHub Contents API + private repo JSON file as canonical store | Zero DB ops, privacy, data portability | Context/Functional, Information, Deployment | Eliminates conventional DB hosting while providing Git commit history and file SHA concurrency. | [ADR-001](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/notes/ADR-001-github-contents-api-json-storage.md) |
+| 1 | Use PostgreSQL (`taskry_state` JSONB + version OCC) as canonical store | Zero Vercel rebuilds, atomic OCC, scalability | Context/Functional, Information, Deployment | Eliminates GitHub commit rebuild loops and 1 MB ceiling while preserving client sync. | [ADR-004](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/notes/ADR-004-postgresql-jsonb-storage.md) |
 | 2 | Omit app-level auth in favor of open/Vercel-protected single-owner access | Simplicity, zero auth boilerplate | Security, Functional | User decision (2026-12-06) to drop password/session auth for MVP. | [ADR-002](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/notes/ADR-002-single-password-httponly-session.md) |
 | 3 | IndexedDB local cache/queue + SHA-based optimistic concurrency control | Offline reliability, conflict safety | Functional, Information | Preserves offline edits across reloads and prevents silent remote overwrites on `409`. | [ADR-003](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/notes/ADR-003-indexeddb-offline-queue-and-sha-occ.md) |
 
