@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "metadata": {
     "createdAt": "2026-12-06T07:17:45.263Z",
-    "updatedAt": "2026-12-08T01:34:17.331Z"
+    "updatedAt": "2026-12-08T01:34:35.556Z"
   },
   "settings": {
     "theme": "light",
@@ -1492,11 +1492,103 @@
       "completed": false,
       "listId": null,
       "subtasks": [],
-      "recurringRule": null,
-      "recurringGroupId": null,
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1,
+        "endDate": null
+      },
+      "recurringGroupId": "3d815b09-769d-49da-950d-2fc361011924",
       "position": 2,
       "createdAt": "2026-12-08T01:34:17.331Z",
-      "updatedAt": "2026-12-08T01:34:17.331Z"
+      "updatedAt": "2026-12-08T01:34:35.556Z"
+    },
+    {
+      "id": "0b5b34bf-786f-45b5-82dc-4f62c3956b37",
+      "title": "tess",
+      "description": "",
+      "date": "2026-12-15",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1,
+        "endDate": null
+      },
+      "recurringGroupId": "3d815b09-769d-49da-950d-2fc361011924",
+      "position": 2,
+      "createdAt": "2026-12-08T01:34:35.556Z",
+      "updatedAt": "2026-12-08T01:34:35.556Z"
+    },
+    {
+      "id": "a9391955-2cc0-4d40-a02b-a50f09caa140",
+      "title": "tess",
+      "description": "",
+      "date": "2026-12-22",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1,
+        "endDate": null
+      },
+      "recurringGroupId": "3d815b09-769d-49da-950d-2fc361011924",
+      "position": 2,
+      "createdAt": "2026-12-08T01:34:35.556Z",
+      "updatedAt": "2026-12-08T01:34:35.556Z"
+    },
+    {
+      "id": "b6ca0576-2125-4489-90d6-b3d158e4691d",
+      "title": "tess",
+      "description": "",
+      "date": "2026-12-29",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1,
+        "endDate": null
+      },
+      "recurringGroupId": "3d815b09-769d-49da-950d-2fc361011924",
+      "position": 2,
+      "createdAt": "2026-12-08T01:34:35.556Z",
+      "updatedAt": "2026-12-08T01:34:35.556Z"
+    },
+    {
+      "id": "f85584d8-63f8-4b90-989c-c0f21d770ab6",
+      "title": "tess",
+      "description": "",
+      "date": "2027-01-05",
+      "startTime": null,
+      "endTime": null,
+      "priority": "none",
+      "color": "#3b82f6",
+      "completed": false,
+      "listId": null,
+      "subtasks": [],
+      "recurringRule": {
+        "frequency": "weekly",
+        "interval": 1,
+        "endDate": null
+      },
+      "recurringGroupId": "3d815b09-769d-49da-950d-2fc361011924",
+      "position": 2,
+      "createdAt": "2026-12-08T01:34:35.556Z",
+      "updatedAt": "2026-12-08T01:34:35.556Z"
     }
   ],
   "notes": [
