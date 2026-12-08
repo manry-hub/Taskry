@@ -3,13 +3,15 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Link2, X } from "lucide-react";
 import { TaskRecurrenceFields } from "@/components/tasks/task-recurrence-fields";
 import { TaskSubtasksEditor } from "@/components/tasks/task-subtasks-editor";
+import { TimePickerField } from "@/components/tasks/time-picker-field";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { sanitizeExternalUrl } from "@/lib/utils/settings-effects";
 import type {
   RecurrenceFrequency,
   Subtask,
@@ -18,30 +20,23 @@ import type {
   TimeFormat,
 } from "@/types/taskry";
 
-const ACCENT_COLOR_PRESETS = [
-  { label: "Blue", value: "#3b82f6" },
-  { label: "Emerald", value: "#10b981" },
-  { label: "Amber", value: "#f59e0b" },
-  { label: "Violet", value: "#8b5cf6" },
-  { label: "Rose", value: "#f43f5e" },
-  { label: "Cyan", value: "#06b6d4" },
-];
-
 interface TaskEditorDialogProps {
   task: Task | null;
   timeFormat?: TimeFormat;
   moveCompletedSubtasksToBottom?: boolean;
+  variant?: "dialog" | "sidebar";
   onClose: () => void;
   onSave: (taskId: string, patch: Partial<Task>) => void;
   onDelete: (taskId: string) => void;
   onDeleteSeries?: (taskId: string) => void;
 }
 
-/** Modal editor for full task details, Markdown notes, recurrence, and subtasks. */
+/** Task editor rendered as a push sidebar on desktop or modal dialog on mobile. */
 export function TaskEditorDialog({
   task,
   timeFormat = "24h",
   moveCompletedSubtasksToBottom = true,
+  variant = "dialog",
   onClose,
   onSave,
   onDelete,
@@ -55,6 +50,7 @@ export function TaskEditorDialog({
       task={task}
       timeFormat={timeFormat}
       moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
+      variant={variant}
       onClose={onClose}
       onSave={onSave}
       onDelete={onDelete}
@@ -67,6 +63,7 @@ function TaskEditorDialogInner({
   task,
   timeFormat,
   moveCompletedSubtasksToBottom,
+  variant,
   onClose,
   onSave,
   onDelete,
@@ -75,6 +72,7 @@ function TaskEditorDialogInner({
   task: Task;
   timeFormat: TimeFormat;
   moveCompletedSubtasksToBottom: boolean;
+  variant: "dialog" | "sidebar";
   onClose: () => void;
   onSave: (taskId: string, patch: Partial<Task>) => void;
   onDelete: (taskId: string) => void;
@@ -86,8 +84,9 @@ function TaskEditorDialogInner({
   const [date, setDate] = useState(task.date ?? "");
   const [startTime, setStartTime] = useState(task.startTime ?? "");
   const [endTime, setEndTime] = useState(task.endTime ?? "");
+  const [link, setLink] = useState(task.link ?? "");
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [priority, setPriority] = useState<TaskPriority>(task.priority);
-  const [color, setColor] = useState(task.color ?? "");
   const [frequency, setFrequency] = useState<RecurrenceFrequency | "none">(
     task.recurringRule?.frequency ?? "none",
   );
@@ -140,14 +139,20 @@ function TaskEditorDialogInner({
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
 
+    const normalizedLink = link.trim() ? sanitizeExternalUrl(link) : null;
+    if (link.trim() && !normalizedLink) {
+      setLinkError("Enter a valid http:// or https:// URL.");
+      return;
+    }
+
     onSave(task.id, {
       title: trimmedTitle,
       description,
       date: date || null,
       startTime: startTime || null,
       endTime: endTime || null,
+      link: normalizedLink,
       priority,
-      color: color.trim() || null,
       recurringRule:
         frequency === "none"
           ? null
@@ -162,136 +167,90 @@ function TaskEditorDialogInner({
     onClose();
   };
 
-  return (
-    <Dialog open onClose={onClose} title="Edit Task">
-      <form onSubmit={handleSubmit} className="space-y-4">
+  const formContent = (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          Title
+        </label>
+        <Input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-xs font-medium text-muted-foreground">
-            Title
+            Date
           </label>
           <Input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="scheme-light dark:scheme-dark [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100"
           />
         </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Date
-            </label>
-            <Input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Start Time {timeFormat === "24h" ? "(24h)" : ""}
-            </label>
-            {timeFormat === "24h" ? (
-              <Input
-                type="text"
-                inputMode="numeric"
-                maxLength={5}
-                pattern="^([01]\d|2[0-3]):[0-5]\d$"
-                placeholder="HH:mm (e.g. 14:30)"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-              />
-            ) : (
-              <Input
-                type="time"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-              />
-            )}
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              End Time {timeFormat === "24h" ? "(24h)" : ""}
-            </label>
-            {timeFormat === "24h" ? (
-              <Input
-                type="text"
-                inputMode="numeric"
-                maxLength={5}
-                pattern="^([01]\d|2[0-3]):[0-5]\d$"
-                placeholder="HH:mm (e.g. 16:00)"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-              />
-            ) : (
-              <Input
-                type="time"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-              />
-            )}
-          </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+            Priority
+          </label>
+          <select
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as TaskPriority)}
+            className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="none">None</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Priority
-            </label>
-            <select
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="none">None</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Accent Color
-            </label>
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <button
-                type="button"
-                aria-label="No accent color"
-                onClick={() => setColor("")}
-                className={cn(
-                  "h-6 rounded-md border px-2 text-[11px] font-medium transition-colors",
-                  !color
-                    ? "border-primary bg-accent text-accent-foreground"
-                    : "border-border text-muted-foreground hover:bg-accent/50",
-                )}
-              >
-                None
-              </button>
-              {ACCENT_COLOR_PRESETS.map((preset) => (
-                <button
-                  key={preset.value}
-                  type="button"
-                  aria-label={`Accent color ${preset.label}`}
-                  onClick={() => setColor(preset.value)}
-                  className={cn(
-                    "h-6 w-6 rounded-full border-2 transition-transform",
-                    color === preset.value
-                      ? "scale-110 border-foreground"
-                      : "border-transparent hover:scale-105",
-                  )}
-                  style={{ backgroundColor: preset.value }}
-                />
-              ))}
-              <input
-                type="color"
-                aria-label="Custom accent color"
-                value={color || "#3b82f6"}
-                onChange={(e) => setColor(e.target.value)}
-                className="h-6 w-7 cursor-pointer rounded border border-input bg-background p-0.5"
-              />
-            </div>
-          </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <TimePickerField
+          id="task-start-time"
+          label="Start Time"
+          value={startTime}
+          timeFormat={timeFormat}
+          onChange={setStartTime}
+        />
+        <TimePickerField
+          id="task-end-time"
+          label="End Time"
+          value={endTime}
+          timeFormat={timeFormat}
+          onChange={setEndTime}
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="task-link-input"
+          className="mb-1 block text-xs font-medium text-muted-foreground"
+        >
+          Link (optional)
+        </label>
+        <div className="relative flex items-center">
+          <Link2 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+          <Input
+            id="task-link-input"
+            type="text"
+            placeholder="https://..."
+            value={link}
+            onChange={(e) => {
+              setLink(e.target.value);
+              if (linkError) setLinkError(null);
+            }}
+            className="pl-8"
+          />
         </div>
+        {linkError ? (
+          <p className="mt-1 text-xs text-destructive">{linkError}</p>
+        ) : null}
+      </div>
 
         <TaskRecurrenceFields
           frequency={frequency}
@@ -382,6 +341,38 @@ function TaskEditorDialogInner({
           </div>
         </div>
       </form>
-    </Dialog>
+  );
+
+  if (variant === "sidebar") {
+    return (
+      <aside
+        aria-label="Edit Task"
+        className="hidden h-full w-96 shrink-0 flex-col border-l border-border bg-card md:flex xl:w-[420px]"
+      >
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <h2 className="text-sm font-semibold">Edit Task</h2>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Close edit sidebar"
+            onClick={onClose}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-20">
+          {formContent}
+        </div>
+      </aside>
+    );
+  }
+
+  return (
+    <div className="md:hidden">
+      <Dialog open onClose={onClose} title="Edit Task">
+        {formContent}
+      </Dialog>
+    </div>
   );
 }

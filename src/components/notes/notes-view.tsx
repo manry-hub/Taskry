@@ -1,21 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import {
-  Bold,
-  CheckSquare,
-  Code,
-  Heading2,
-  Italic,
-  List,
-  Pin,
-  PinOff,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { Pin, PinOff, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,7 +30,6 @@ export function NotesView({
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(
     () => notes[0]?.id ?? null,
   );
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -69,33 +56,6 @@ export function NotesView({
   const handleCreate = () => {
     const newId = onCreateNote({ title: "Untitled Note", content: "" });
     setSelectedNoteId(newId);
-  };
-
-  const insertMarkdown = (prefix: string, suffix = "") => {
-    if (!activeNote) return;
-    const el = textareaRef.current;
-    const current = activeNote.content;
-    if (!el) {
-      onUpdateNote(activeNote.id, { content: `${current}${prefix}${suffix}` });
-      return;
-    }
-
-    const start = el.selectionStart ?? current.length;
-    const end = el.selectionEnd ?? current.length;
-    const selected = current.slice(start, end);
-    const nextContent =
-      current.slice(0, start) +
-      prefix +
-      selected +
-      suffix +
-      current.slice(end);
-
-    onUpdateNote(activeNote.id, { content: nextContent });
-    requestAnimationFrame(() => {
-      el.focus();
-      const cursor = start + prefix.length + selected.length + suffix.length;
-      el.setSelectionRange(cursor, cursor);
-    });
   };
 
   const wordCount = activeNote
@@ -222,71 +182,8 @@ export function NotesView({
             </div>
 
             {/* Markdown Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-2 py-1.5">
-              <div className="flex flex-wrap items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Heading"
-                  onClick={() => insertMarkdown("## ")}
-                >
-                  <Heading2 className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Bold"
-                  onClick={() => insertMarkdown("**", "**")}
-                >
-                  <Bold className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Italic"
-                  onClick={() => insertMarkdown("*", "*")}
-                >
-                  <Italic className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Bullet list"
-                  onClick={() => insertMarkdown("- ")}
-                >
-                  <List className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Checklist"
-                  onClick={() => insertMarkdown("- [ ] ")}
-                >
-                  <CheckSquare className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Code block"
-                  onClick={() => insertMarkdown("```\n", "\n```")}
-                >
-                  <Code className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-              <span className="px-2 text-[11px] font-medium text-muted-foreground">
-                Split View (Markdown + Preview)
-              </span>
-            </div>
-
             <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
               <Textarea
-                ref={textareaRef}
                 value={activeNote.content}
                 onChange={(e) =>
                   onUpdateNote(activeNote.id, { content: e.target.value })
