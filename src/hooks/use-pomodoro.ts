@@ -41,7 +41,11 @@ function playCompletionChime(): void {
  * - Automatically starts Break when Focus ends (and Focus when Break ends).
  * - Loops /audio/sparks.mp3 continuously while Focus is running.
  */
-export function usePomodoro(focusMinutes: number, breakMinutes: number) {
+export function usePomodoro(
+  focusMinutes: number,
+  breakMinutes: number,
+  playMusic: boolean = true,
+) {
   const [phase, setPhase] = useState<PomodoroPhase>("focus");
   const [isRunning, setIsRunning] = useState(false);
   const [customRemaining, setCustomRemaining] = useState<number | null>(null);
@@ -83,11 +87,11 @@ export function usePomodoro(focusMinutes: number, breakMinutes: number) {
     setCustomRemaining(safeSeconds);
     setIsRunning(true);
 
-    if (phase === "focus") {
+    if (phase === "focus" && playMusic) {
       const audio = ensureFocusAudio();
       void audio?.play().catch(() => {});
     }
-  }, [customRemaining, defaultPhaseSeconds, ensureFocusAudio, phase]);
+  }, [customRemaining, defaultPhaseSeconds, ensureFocusAudio, phase, playMusic]);
 
   const pause = useCallback(() => {
     if (targetEndTimeRef.current !== null) {
@@ -120,15 +124,15 @@ export function usePomodoro(focusMinutes: number, breakMinutes: number) {
     [stopFocusAudio],
   );
 
-  // Keep Focus music synced with running state & phase transitions
+  // Keep Focus music synced with running state, phase transitions, & music preference
   useEffect(() => {
-    if (isRunning && phase === "focus") {
+    if (isRunning && phase === "focus" && playMusic) {
       const audio = ensureFocusAudio();
       void audio?.play().catch(() => {});
     } else {
-      stopFocusAudio(phase !== "focus");
+      stopFocusAudio(phase !== "focus" || !playMusic);
     }
-  }, [isRunning, phase, ensureFocusAudio, stopFocusAudio]);
+  }, [isRunning, phase, playMusic, ensureFocusAudio, stopFocusAudio]);
 
   useEffect(() => {
     if (!isRunning) {

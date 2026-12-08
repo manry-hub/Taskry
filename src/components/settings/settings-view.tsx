@@ -136,6 +136,20 @@ export function SettingsView({
             />
           }
         />
+        <SettingRow
+          htmlFor="setting-pomodoro-music"
+          label="Pomodoro focus music"
+          description="Play background focus music while the Pomodoro Focus timer is running."
+          control={
+            <Switch
+              id="setting-pomodoro-music"
+              checked={settings.pomodoroPlayMusic}
+              onCheckedChange={(checked) =>
+                onUpdateSettings({ pomodoroPlayMusic: checked })
+              }
+            />
+          }
+        />
       </section>
 
       {/* 2. Behavior */}
