@@ -70,6 +70,7 @@ export interface TaskrySettings {
   customListColumns: number;
   pomodoroFocusMinutes: number;
   pomodoroBreakMinutes: number;
+  pomodoroPlayMusic: boolean;
 }
 
 export interface TaskryMetadata {

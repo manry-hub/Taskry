@@ -77,6 +77,7 @@ export const taskrySettingsSchema = z.object({
   customListColumns: z.number().int().min(1).max(4).default(1),
   pomodoroFocusMinutes: z.number().int().min(1).max(180).default(25),
   pomodoroBreakMinutes: z.number().int().min(1).max(60).default(5),
+  pomodoroPlayMusic: z.boolean().default(true),
 });
 
 export const noteSchema = z.object({
@@ -129,6 +130,7 @@ export function createEmptyTaskryDocument(
       customListColumns: 1,
       pomodoroFocusMinutes: 25,
       pomodoroBreakMinutes: 5,
+      pomodoroPlayMusic: true,
     },
     lists: [],
     tasks: [],
