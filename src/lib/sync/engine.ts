@@ -41,6 +41,7 @@ export async function loadInitialTaskryState(): Promise<{
   sha: string | null;
   status: SyncStatus;
   hasPendingChanges: boolean;
+  conflict?: SyncConflict;
 }> {
   const localState = await loadLocalSyncState();
 
@@ -67,8 +68,57 @@ export async function loadInitialTaskryState(): Promise<{
     const normalizedRemoteDoc = taskryDocumentSchema.parse(remote.document);
 
     if (localState.hasPendingChanges && localState.cachedDocument) {
+      const normalizedLocalDoc = taskryDocumentSchema.parse(
+        localState.cachedDocument,
+      );
+
+      if (haveDocumentsEqualContent(normalizedLocalDoc, normalizedRemoteDoc)) {
+        await saveLocalSyncState({
+          cachedDocument: normalizedRemoteDoc,
+          lastKnownSha: remote.sha,
+          hasPendingChanges: false,
+          pendingUpdatedAt: null,
+        });
+
+        return {
+          document: normalizedRemoteDoc,
+          sha: remote.sha,
+          status: "saved",
+          hasPendingChanges: false,
+        };
+      }
+
+      if (localState.lastKnownSha === remote.sha) {
+        return {
+          document: normalizedLocalDoc,
+          sha: remote.sha,
+          status: "idle",
+          hasPendingChanges: true,
+        };
+      }
+
+      // Remote has diverged or local has no baseline SHA: reconcile instead of overwriting.
+      const reconciliation = reconcileDocuments(
+        normalizedLocalDoc,
+        normalizedRemoteDoc,
+      );
+      if (reconciliation.hasCollisions) {
+        return {
+          document: normalizedLocalDoc,
+          sha: remote.sha,
+          status: "conflict",
+          hasPendingChanges: true,
+          conflict: {
+            localDocument: normalizedLocalDoc,
+            remoteDocument: normalizedRemoteDoc,
+            remoteSha: remote.sha,
+            conflictingTaskIds: reconciliation.conflictingTaskIds,
+          },
+        };
+      }
+
       return {
-        document: taskryDocumentSchema.parse(localState.cachedDocument),
+        document: reconciliation.mergedDocument,
         sha: remote.sha,
         status: "idle",
         hasPendingChanges: true,
