@@ -1,4 +1,10 @@
-import type { Note, Task, TaskList, TaskryDocument } from "@/types/taskry";
+import type {
+  Note,
+  QuizSession,
+  Task,
+  TaskList,
+  TaskryDocument,
+} from "@/types/taskry";
 
 export interface ReconciliationResult {
   mergedDocument: TaskryDocument;
@@ -22,6 +28,7 @@ export function haveDocumentsEqualContent(
       lists: a.lists,
       tasks: a.tasks,
       notes: a.notes ?? [],
+      quizSessions: a.quizSessions ?? [],
     }) ===
     JSON.stringify({
       schemaVersion: b.schemaVersion,
@@ -29,6 +36,7 @@ export function haveDocumentsEqualContent(
       lists: b.lists,
       tasks: b.tasks,
       notes: b.notes ?? [],
+      quizSessions: b.quizSessions ?? [],
     })
   );
 }
@@ -45,6 +53,25 @@ function mergeListsById(localLists: TaskList[], remoteLists: TaskList[]): TaskLi
     }
   }
   return Array.from(map.values()).sort((a, b) => a.position - b.position);
+}
+
+function mergeQuizSessionsById(
+  localSessions: QuizSession[],
+  remoteSessions: QuizSession[],
+): QuizSession[] {
+  const map = new Map<string, QuizSession>();
+  for (const session of remoteSessions) {
+    map.set(session.id, session);
+  }
+  for (const localSession of localSessions) {
+    const remoteSession = map.get(localSession.id);
+    if (!remoteSession || localSession.updatedAt >= remoteSession.updatedAt) {
+      map.set(localSession.id, localSession);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
+  );
 }
 
 /**
@@ -147,6 +174,10 @@ export function reconcileDocuments(
     lists: mergeListsById(localDoc.lists, remoteDoc.lists),
     tasks: mergedTasks,
     notes: mergedNotes,
+    quizSessions: mergeQuizSessionsById(
+      localDoc.quizSessions ?? [],
+      remoteDoc.quizSessions ?? [],
+    ),
   };
 
   return {
