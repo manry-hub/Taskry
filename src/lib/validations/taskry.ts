@@ -108,6 +108,54 @@ export const putTasksRequestSchema = z.object({
   sha: z.string().min(1),
 });
 
+export const quickCreateTaskSchema = z.object({
+  title: z.string().trim().min(1).max(500),
+  description: z.string().max(20000).optional(),
+  date: z.string().regex(isoDateRegex).nullable().optional(),
+  startTime: z.string().regex(timeRegex).nullable().optional(),
+  endTime: z.string().regex(timeRegex).nullable().optional(),
+  priority: taskPrioritySchema.optional(),
+  color: z.string().max(64).nullable().optional(),
+  listId: z.string().min(1).nullable().optional(),
+  link: z.string().max(2048).nullable().optional(),
+});
+
+export const quickUpdateTaskSchema = z
+  .object({
+    title: z.string().trim().min(1).max(500).optional(),
+    description: z.string().max(20000).optional(),
+    date: z.string().regex(isoDateRegex).nullable().optional(),
+    startTime: z.string().regex(timeRegex).nullable().optional(),
+    endTime: z.string().regex(timeRegex).nullable().optional(),
+    priority: taskPrioritySchema.optional(),
+    color: z.string().max(64).nullable().optional(),
+    completed: z.boolean().optional(),
+    listId: z.string().min(1).nullable().optional(),
+    link: z.string().max(2048).nullable().optional(),
+    position: z.number().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided for update.",
+  });
+
+export const quickCreateNoteSchema = z.object({
+  title: z.string().trim().max(300).optional(),
+  content: z.string().max(50000).optional(),
+  pinned: z.boolean().optional(),
+  color: z.string().max(64).nullable().optional(),
+});
+
+export const quickUpdateNoteSchema = z
+  .object({
+    title: z.string().trim().max(300).optional(),
+    content: z.string().max(50000).optional(),
+    pinned: z.boolean().optional(),
+    color: z.string().max(64).nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided for update.",
+  });
+
 /** Creates a valid empty schemaVersion 1 TaskryDocument for initial seeding. */
 export function createEmptyTaskryDocument(
   nowIso: string = new Date().toISOString(),
