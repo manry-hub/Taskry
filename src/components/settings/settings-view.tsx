@@ -160,7 +160,7 @@ export function SettingsView({
         <SettingRow
           htmlFor="setting-move-old"
           label="Automatically move old tasks"
-          description="Roll uncompleted past tasks forward to today."
+          description="Move uncompleted past tasks to today when turned on."
           control={
             <Switch
               id="setting-move-old"
@@ -366,7 +366,7 @@ export function SettingsView({
           <div className="space-y-2.5 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs">
             <p className="font-medium text-destructive">
               Clear all tasks and custom lists? This will sync the empty state
-              to GitHub.
+              to the database.
             </p>
             <div className="flex gap-2">
               <Button
