@@ -17,8 +17,10 @@ import {
   applyCreateNote,
   applyCreateTask,
   applyDeleteList,
+  applyDeleteQuizSession,
   applyDuplicateTask,
   applyMoveTaskToDateAndOrder,
+  applySaveQuizSession,
   applyToggleSubtaskCompleted,
   applyToggleTaskCompleted,
   applyUpdateList,
@@ -30,13 +32,14 @@ import { removeRecurringOccurrences } from "@/lib/utils/recurrence";
 import { createEmptyTaskryDocument } from "@/lib/validations/taskry";
 import type {
   Note,
+  QuizSession,
   Task,
   TaskList,
   TaskryDocument,
   TaskrySettings,
 } from "@/types/taskry";
 
-export type WorkspaceView = "week" | "notes" | "settings";
+export type WorkspaceView = "week" | "notes" | "quiz" | "settings";
 
 /**
  * Central state, IndexedDB persistence, debounced remote sync, and conflict
@@ -503,6 +506,22 @@ export function useTaskry() {
     [conflict, scheduleMutationSync],
   );
 
+  const saveQuizSession = useCallback(
+    (session: QuizSession) => {
+      mutateDocument((prev, nowIso) =>
+        applySaveQuizSession(prev, session, nowIso),
+      );
+    },
+    [mutateDocument],
+  );
+
+  const deleteQuizSession = useCallback(
+    (sessionId: string) => {
+      mutateDocument((prev) => applyDeleteQuizSession(prev, sessionId));
+    },
+    [mutateDocument],
+  );
+
   return {
     document,
     syncStatus,
@@ -527,6 +546,8 @@ export function useTaskry() {
     updateNote,
     deleteNote,
     toggleNotePinned,
+    saveQuizSession,
+    deleteQuizSession,
     importDocument,
     resolveConflict,
   };

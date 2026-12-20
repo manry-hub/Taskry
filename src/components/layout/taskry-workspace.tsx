@@ -7,6 +7,7 @@ import {
   ChevronRight,
   FileText,
   Menu,
+  MessageSquareQuote,
   Settings,
   X,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import { HeaderCalendarPopover } from "@/components/planner/header-calendar-popo
 import { HeaderSearchBox } from "@/components/planner/header-search-box";
 import { WeeklyBoard } from "@/components/planner/weekly-board";
 import { PomodoroTimer } from "@/components/pomodoro/pomodoro-timer";
+import { QuizView } from "@/components/quiz/quiz-view";
 import { SettingsView } from "@/components/settings/settings-view";
 import { TaskEditorDialog } from "@/components/tasks/task-editor-dialog";
 import { Button } from "@/components/ui/button";
@@ -49,6 +51,8 @@ export function TaskryWorkspace() {
     updateNote,
     deleteNote,
     toggleNotePinned,
+    saveQuizSession,
+    deleteQuizSession,
     importDocument,
     resolveConflict,
   } = useTaskry();
@@ -90,6 +94,7 @@ export function TaskryWorkspace() {
       ? [{ id: "week" as const, label: "My Week", icon: CalendarDays }]
       : []),
     { id: "notes", label: "Notes", icon: FileText },
+    { id: "quiz", label: "Quiz", icon: MessageSquareQuote },
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
@@ -113,6 +118,16 @@ export function TaskryWorkspace() {
           onUpdateNote={updateNote}
           onDeleteNote={deleteNote}
           onTogglePinned={toggleNotePinned}
+        />
+      );
+    }
+
+    if (effectiveView === "quiz") {
+      return (
+        <QuizView
+          sessions={document.quizSessions ?? []}
+          onSaveSession={saveQuizSession}
+          onDeleteSession={deleteQuizSession}
         />
       );
     }

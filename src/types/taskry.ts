@@ -1,3 +1,19 @@
+import type { QuizSession } from "@/types/quiz";
+
+export type {
+  QuizAnswerFormat,
+  QuizAnswerRecord,
+  QuizChoiceFeedback,
+  QuizDefinition,
+  QuizQuestion,
+  QuizQuestionFeedback,
+  QuizQuestionOption,
+  QuizRole,
+  QuizSession,
+  QuizSessionStatus,
+  QuizTheme,
+} from "@/types/quiz";
+
 export type TaskPriority = "none" | "low" | "medium" | "high";
 
 export type RecurrenceFrequency =
@@ -96,6 +112,7 @@ export interface TaskryDocument {
   lists: TaskList[];
   tasks: Task[];
   notes: Note[];
+  quizSessions?: QuizSession[];
 }
 
 export interface TasksApiPayload {
