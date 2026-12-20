@@ -9,7 +9,7 @@ export interface ReconciliationResult {
 
 /**
  * Compares substantive document content (settings, lists, tasks, notes) while ignoring
- * metadata.updatedAt so no-op edits do not generate unnecessary GitHub commits.
+ * metadata.updatedAt so no-op edits do not generate unnecessary remote writes.
  */
 export function haveDocumentsEqualContent(
   a: TaskryDocument,

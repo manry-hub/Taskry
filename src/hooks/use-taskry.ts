@@ -12,7 +12,6 @@ import {
   haveDocumentsEqualContent,
   reconcileDocuments,
 } from "@/lib/sync/merge";
-import { getTodayIsoDate } from "@/lib/utils/dates";
 import {
   applyCreateList,
   applyCreateNote,
@@ -28,7 +27,6 @@ import {
   createEntityId,
 } from "@/lib/utils/document-mutations";
 import { removeRecurringOccurrences } from "@/lib/utils/recurrence";
-import { rollOverOldTasks } from "@/lib/utils/settings-effects";
 import { createEmptyTaskryDocument } from "@/lib/validations/taskry";
 import type {
   Note,
@@ -41,7 +39,7 @@ import type {
 export type WorkspaceView = "week" | "notes" | "settings";
 
 /**
- * Central state, IndexedDB persistence, debounced GitHub sync, and conflict
+ * Central state, IndexedDB persistence, debounced remote sync, and conflict
  * reconciliation hook for Taskry.
  */
 export function useTaskry() {
@@ -134,9 +132,25 @@ export function useTaskry() {
 
         if (result.status === "conflict") {
           if (hasNewerLocalEdits || needsFollowUpSyncRef.current) {
-            shaRef.current = result.conflict.remoteSha;
-            setSha(result.conflict.remoteSha);
-            continue;
+            const reconciliation = reconcileDocuments(
+              latestDocRef.current,
+              result.conflict.remoteDocument,
+            );
+            if (!reconciliation.hasCollisions) {
+              latestDocRef.current = reconciliation.mergedDocument;
+              setDocument(reconciliation.mergedDocument);
+              shaRef.current = result.conflict.remoteSha;
+              setSha(result.conflict.remoteSha);
+              continue;
+            }
+            setConflict({
+              localDocument: latestDocRef.current,
+              remoteDocument: result.conflict.remoteDocument,
+              remoteSha: result.conflict.remoteSha,
+              conflictingTaskIds: reconciliation.conflictingTaskIds,
+            });
+            setSyncStatus("conflict");
+            break;
           }
           setConflict(result.conflict);
           setSyncStatus("conflict");
@@ -194,29 +208,15 @@ export function useTaskry() {
         return;
       }
 
-      let initialDoc = initial.document;
-      let shouldSyncInitial = initial.hasPendingChanges;
-
-      if (initialDoc.settings.autoMoveOldTasks) {
-        const rolled = rollOverOldTasks(initialDoc.tasks, getTodayIsoDate());
-        if (rolled.changed) {
-          initialDoc = {
-            ...initialDoc,
-            tasks: rolled.tasks,
-            metadata: {
-              ...initialDoc.metadata,
-              updatedAt: new Date().toISOString(),
-            },
-          };
-          shouldSyncInitial = true;
-        }
-      }
+      const initialDoc = initial.document;
+      const shouldSyncInitial = initial.hasPendingChanges && !initial.conflict;
 
       latestDocRef.current = initialDoc;
       setDocument(initialDoc);
-      setHasPendingChanges(shouldSyncInitial);
+      setConflict(initial.conflict ?? null);
+      setHasPendingChanges(initial.hasPendingChanges);
       setSyncStatus(initial.status);
-      if (!shouldSyncInitial && initial.status === "saved") {
+      if (!initial.hasPendingChanges && initial.status === "saved") {
         lastSyncedDocRef.current = initialDoc;
       }
       if (shouldSyncInitial && (typeof navigator === "undefined" || navigator.onLine)) {
@@ -462,6 +462,8 @@ export function useTaskry() {
 
       if (choice === "remote") {
         lastSyncedDocRef.current = conflict.remoteDocument;
+        latestDocRef.current = conflict.remoteDocument;
+        shaRef.current = conflict.remoteSha;
         setDocument(conflict.remoteDocument);
         setSha(conflict.remoteSha);
         setHasPendingChanges(false);
