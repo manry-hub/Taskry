@@ -114,4 +114,59 @@ describe("Per-task autoMoveToToday behavior", () => {
     expect(updated.tasks.find((t) => t.id === "opt-in")?.date).toBe(today);
     expect(updated.tasks.find((t) => t.id === "opt-out")?.date).toBe(past);
   });
+
+  it("auto-enables rollover when endDate is set and caps rollover at endDate", () => {
+    const tasks = [
+      makeTask({
+        id: "within-range",
+        date: "2026-12-20",
+        endDate: "2026-12-25",
+        autoMoveToToday: false,
+      }),
+      makeTask({
+        id: "past-end-date",
+        date: "2026-12-18",
+        endDate: "2026-12-21",
+        autoMoveToToday: false,
+      }),
+      makeTask({
+        id: "already-at-end-date",
+        date: "2026-12-21",
+        endDate: "2026-12-21",
+        autoMoveToToday: true,
+      }),
+    ];
+
+    const result = rollOverOldTasks(
+      tasks,
+      "2026-12-23",
+      "2026-12-23T10:00:00.000Z",
+      { onlyAutoMoveEnabled: true },
+    );
+
+    expect(result.changed).toBe(true);
+    expect(result.tasks.find((t) => t.id === "within-range")?.date).toBe("2026-12-23");
+    expect(result.tasks.find((t) => t.id === "past-end-date")?.date).toBe("2026-12-21");
+    expect(result.tasks.find((t) => t.id === "already-at-end-date")?.date).toBe("2026-12-21");
+  });
+
+  it("forces autoMoveToToday true in applyUpdateTask whenever endDate is present", () => {
+    const today = getTodayIsoDate();
+    const past = addDaysIso(today, -2);
+    const future = addDaysIso(today, 2);
+    const doc = createEmptyTaskryDocument();
+    doc.tasks = [makeTask({ id: "range", date: past, autoMoveToToday: false })];
+
+    const updated = applyUpdateTask(
+      doc,
+      "range",
+      { endDate: future, autoMoveToToday: false },
+      "2026-12-23T00:00:00.000Z",
+    );
+
+    const task = updated.tasks.find((t) => t.id === "range");
+    expect(task?.autoMoveToToday).toBe(true);
+    expect(task?.date).toBe(today);
+    expect(task?.endDate).toBe(future);
+  });
 });

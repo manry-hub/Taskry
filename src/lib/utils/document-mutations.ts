@@ -85,19 +85,36 @@ export function applyUpdateTask(
         : (task.recurringGroupId ?? createEntityId());
 
     const candidateDate = patch.date !== undefined ? patch.date : task.date;
+    const candidateEndDate =
+      patch.endDate !== undefined ? patch.endDate : (task.endDate ?? null);
+    const hasEndDate = Boolean(candidateEndDate);
+    const nextAutoMoveToToday = hasEndDate
+      ? true
+      : (patch.autoMoveToToday ?? task.autoMoveToToday ?? false);
+    const wasAutoMoveEnabled = Boolean(task.autoMoveToToday || task.endDate);
     const todayIso = getTodayIsoDate();
-    const nextDate =
-      patch.autoMoveToToday === true &&
-      !task.autoMoveToToday &&
+    let nextDate = candidateDate;
+    if (
+      nextAutoMoveToToday &&
+      !wasAutoMoveEnabled &&
       !(patch.completed ?? task.completed) &&
       candidateDate &&
       candidateDate < todayIso
-        ? todayIso
-        : candidateDate;
+    ) {
+      const targetDate =
+        candidateEndDate && todayIso > candidateEndDate
+          ? candidateEndDate
+          : todayIso;
+      if (targetDate > candidateDate) {
+        nextDate = targetDate;
+      }
+    }
     const updated: Task = {
       ...task,
       ...patch,
       date: nextDate,
+      endDate: candidateEndDate,
+      autoMoveToToday: nextAutoMoveToToday,
       recurringRule: nextRecurringRule,
       recurringGroupId: nextGroupId,
       updatedAt: nowIso,

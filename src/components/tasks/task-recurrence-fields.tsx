@@ -22,6 +22,7 @@ interface TaskRecurrenceFieldsProps {
   endDate: string;
   daysOfWeek: number[];
   autoMoveToToday: boolean;
+  autoMoveLockedByEndDate?: boolean;
   onFrequencyChange: (value: RecurrenceFrequency | "none") => void;
   onIntervalChange: (value: string) => void;
   onEndDateChange: (value: string) => void;
@@ -36,6 +37,7 @@ export function TaskRecurrenceFields({
   endDate,
   daysOfWeek,
   autoMoveToToday,
+  autoMoveLockedByEndDate = false,
   onFrequencyChange,
   onIntervalChange,
   onEndDateChange,
@@ -74,11 +76,16 @@ export function TaskRecurrenceFields({
           </label>
           <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-background px-2.5">
             <span className="truncate text-xs text-muted-foreground">
-              {autoMoveToToday ? "On if past due" : "Off"}
+              {autoMoveLockedByEndDate
+                ? "On (End Date)"
+                : autoMoveToToday
+                  ? "On if past due"
+                  : "Off"}
             </span>
             <Switch
               id="task-auto-move-today"
-              checked={autoMoveToToday}
+              checked={autoMoveLockedByEndDate || autoMoveToToday}
+              disabled={autoMoveLockedByEndDate}
               onCheckedChange={onAutoMoveToTodayChange}
               ariaLabel="Automatically move this uncompleted past task to today"
             />
