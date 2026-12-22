@@ -100,7 +100,7 @@ function TaskEditorDialogInner({
   );
   const [endDate, setEndDate] = useState(task.recurringRule?.endDate ?? "");
   const [autoMoveToToday, setAutoMoveToToday] = useState(
-    Boolean(task.autoMoveToToday),
+    Boolean(task.autoMoveToToday || task.endDate),
   );
   const [subtasks, setSubtasks] = useState<Subtask[]>(task.subtasks);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
@@ -155,17 +155,19 @@ function TaskEditorDialogInner({
       return;
     }
 
+    const normalizedEndDate =
+      taskEndDate && (!date || taskEndDate > date) ? taskEndDate : null;
+
     onSave(task.id, {
       title: trimmedTitle,
       description,
       date: date || null,
-      endDate:
-        taskEndDate && (!date || taskEndDate > date) ? taskEndDate : null,
+      endDate: normalizedEndDate,
       startTime: startTime || null,
       endTime: endTime || null,
       link: normalizedLink,
       priority,
-      autoMoveToToday,
+      autoMoveToToday: Boolean(normalizedEndDate) || autoMoveToToday,
       recurringRule:
         frequency === "none"
           ? null
@@ -226,7 +228,11 @@ function TaskEditorDialogInner({
               min={date || undefined}
               value={taskEndDate}
               onChange={(e) => {
-                setTaskEndDate(e.target.value);
+                const next = e.target.value;
+                setTaskEndDate(next);
+                if (next) {
+                  setAutoMoveToToday(true);
+                }
                 if (dateError) setDateError(null);
               }}
               className="scheme-light dark:scheme-dark [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100"
@@ -281,6 +287,9 @@ function TaskEditorDialogInner({
           endDate={endDate}
           daysOfWeek={daysOfWeek}
           autoMoveToToday={autoMoveToToday}
+          autoMoveLockedByEndDate={Boolean(
+            taskEndDate && (!date || taskEndDate > date),
+          )}
           onFrequencyChange={setFrequency}
           onIntervalChange={setInterval}
           onEndDateChange={setEndDate}

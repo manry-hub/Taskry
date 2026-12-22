@@ -3,7 +3,8 @@ import type { Subtask, Task, TimeFormat } from "@/types/taskry";
 
 /**
  * Rolls uncompleted tasks with a past date (< todayIso) forward to todayIso.
- * When options.onlyAutoMoveEnabled is true, only tasks with autoMoveToToday === true move.
+ * When options.onlyAutoMoveEnabled is true, only tasks with autoMoveToToday === true
+ * or an endDate move forward, stopping at endDate once todayIso passes endDate.
  * Returns { tasks, changed } without mutating the input array.
  */
 export function rollOverOldTasks(
@@ -15,10 +16,17 @@ export function rollOverOldTasks(
   const onlyOptIn = options?.onlyAutoMoveEnabled === true;
   let changed = false;
   const nextTasks = tasks.map((task) => {
-    if (onlyOptIn && !task.autoMoveToToday) return task;
+    const isOptIn = Boolean(task.autoMoveToToday || task.endDate);
+    if (onlyOptIn && !isOptIn) return task;
     if (!task.completed && task.date && task.date < todayIso) {
-      changed = true;
-      return { ...task, date: todayIso, updatedAt: nowIso };
+      const targetDate =
+        onlyOptIn && task.endDate && todayIso > task.endDate
+          ? task.endDate
+          : todayIso;
+      if (targetDate > task.date) {
+        changed = true;
+        return { ...task, date: targetDate, updatedAt: nowIso };
+      }
     }
     return task;
   });
