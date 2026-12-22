@@ -1,11 +1,43 @@
 import type { Task } from "@/types/taskry";
 
+export type TaskStatsFilter = "total" | "completed" | "pending" | "overdue";
+
 export interface ProductivityStats {
   total: number;
   completed: number;
   pending: number;
   overdue: number;
   weeklyCompletionPercent: number;
+}
+
+/** Filters and sorts tasks matching a productivity stats bucket. */
+export function filterTasksByStats(
+  tasks: Task[],
+  filter: TaskStatsFilter,
+  todayIso: string,
+): Task[] {
+  const filtered = tasks.filter((task) => {
+    if (filter === "completed") return task.completed;
+    if (filter === "pending") return !task.completed;
+    if (filter === "overdue") {
+      return !task.completed && Boolean(task.date && task.date < todayIso);
+    }
+    return true;
+  });
+
+  return [...filtered].sort((a, b) => {
+    if (filter === "total" && a.completed !== b.completed) {
+      return a.completed ? 1 : -1;
+    }
+    const dateA = a.date ?? "9999-99-99";
+    const dateB = b.date ?? "9999-99-99";
+    if (dateA !== dateB) {
+      return filter === "completed"
+        ? dateB.localeCompare(dateA)
+        : dateA.localeCompare(dateB);
+    }
+    return a.position - b.position;
+  });
 }
 
 /** Computes summary productivity metrics across all tasks and the active week. */

@@ -15,6 +15,7 @@ import { NotesView } from "@/components/notes/notes-view";
 import { ConflictDialog } from "@/components/planner/conflict-dialog";
 import { HeaderCalendarPopover } from "@/components/planner/header-calendar-popover";
 import { HeaderSearchBox } from "@/components/planner/header-search-box";
+import { StatsTasksDialog } from "@/components/planner/stats-tasks-dialog";
 import { WeeklyBoard } from "@/components/planner/weekly-board";
 import { PomodoroTimer } from "@/components/pomodoro/pomodoro-timer";
 import { QuizView } from "@/components/quiz/quiz-view";
@@ -28,7 +29,10 @@ import {
   getTodayIsoDate,
   getWeekDays,
 } from "@/lib/utils/dates";
-import { computeProductivityStats } from "@/lib/utils/overview";
+import {
+  computeProductivityStats,
+  type TaskStatsFilter,
+} from "@/lib/utils/overview";
 import type { Task } from "@/types/taskry";
 
 /** Primary Taskry application shell with header navigation, planner, and floating Pomodoro. */
@@ -63,6 +67,7 @@ export function TaskryWorkspace() {
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [statsFilter, setStatsFilter] = useState<TaskStatsFilter | null>(null);
 
   const todayIso = getTodayIsoDate();
   const weekDays = useMemo(
@@ -261,8 +266,8 @@ export function TaskryWorkspace() {
         </div>
 
         {effectiveView === "week" ? (
-          <div className="border-t border-border/60 px-4 py-2 text-xs">
-            <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-6">
+          <div className="border-t border-border/60 px-4 pt-2.5 pb-3 text-xs md:py-2">
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
               
 
               <div className="flex w-full items-center gap-1.5 md:w-auto">
@@ -313,14 +318,41 @@ export function TaskryWorkspace() {
               </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-                <span>Total: {stats.total}</span>
-                <span>Done: {stats.completed}</span>
-                <span>Pending: {stats.pending}</span>
-                <span className={stats.overdue > 0 ? "text-destructive" : ""}>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-0.5 text-muted-foreground md:gap-2 md:pt-0">
+                <button
+                  type="button"
+                  onClick={() => setStatsFilter("total")}
+                  className="rounded-sm px-1.5 py-0.5 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Total: {stats.total}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatsFilter("completed")}
+                  className="rounded-sm px-1.5 py-0.5 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Done: {stats.completed}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatsFilter("pending")}
+                  className="rounded-sm px-1.5 py-0.5 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Pending: {stats.pending}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatsFilter("overdue")}
+                  className={cn(
+                    "rounded-sm px-1.5 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    stats.overdue > 0
+                      ? "text-destructive hover:bg-destructive/10"
+                      : "hover:bg-accent hover:text-foreground",
+                  )}
+                >
                   Overdue: {stats.overdue}
-                </span>
-                <span className="font-medium text-foreground">
+                </button>
+                <span className="px-1 font-medium text-foreground">
                   Week: {stats.weeklyCompletionPercent}%
                 </span>
               </div>
@@ -377,6 +409,23 @@ export function TaskryWorkspace() {
         onSave={updateTask}
         onDelete={deleteTask}
         onDeleteSeries={deleteRecurringSeries}
+      />
+
+      <StatsTasksDialog
+        openFilter={statsFilter}
+        onChangeFilter={setStatsFilter}
+        onClose={() => setStatsFilter(null)}
+        tasks={document.tasks}
+        stats={stats}
+        todayIso={todayIso}
+        onToggleComplete={toggleTaskCompleted}
+        onSelectTask={(task) => {
+          if (task.date) {
+            setWeekAnchor(task.date);
+          }
+          setEditingTaskId(task.id);
+          setStatsFilter(null);
+        }}
       />
 
       <ConflictDialog conflict={conflict} onResolve={resolveConflict} />
