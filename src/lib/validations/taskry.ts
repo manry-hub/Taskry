@@ -91,6 +91,83 @@ export const noteSchema = z.object({
   updatedAt: z.string().min(1),
 });
 
+export const quizRoleSchema = z.enum([
+  "software_engineer",
+  "frontend_engineer",
+  "backend_engineer",
+  "tester_engineer",
+  "it_manager",
+  "it_product_manager",
+  "ceo",
+  "cto",
+  "it_operations_manager",
+  "project_manager",
+  "devops_engineer",
+]);
+
+export const quizThemeSchema = z.enum([
+  "situational",
+  "problem_solving",
+  "strategic_thinking",
+  "risk_assessment",
+  "decision_making",
+  "leadership",
+  "resource_allocation",
+  "prioritization",
+  "trade_off",
+  "evaluation",
+]);
+
+export const quizAnswerFormatSchema = z.enum([
+  "single_choice",
+  "short_text",
+  "long_text",
+  "yes_no",
+]);
+
+export const quizSessionStatusSchema = z.enum(["in_progress", "completed"]);
+
+export const quizChoiceFeedbackSchema = z.object({
+  optionId: z.string().min(1),
+  label: z.string().min(1).max(1000),
+  good: z.string().min(1).max(2000),
+  bad: z.string().min(1).max(2000),
+});
+
+export const quizQuestionFeedbackSchema = z.object({
+  recommended: z.string().min(1).max(2000),
+  good: z.string().min(1).max(2000),
+  bad: z.string().min(1).max(2000),
+  choiceBreakdown: z.array(quizChoiceFeedbackSchema).optional(),
+});
+
+export const quizAnswerRecordSchema = z.object({
+  questionId: z.string().min(1),
+  role: quizRoleSchema,
+  theme: quizThemeSchema,
+  format: quizAnswerFormatSchema,
+  promptSnapshot: z.string().min(1).max(2000),
+  contextSnapshot: z.string().max(2000).optional(),
+  value: z.string().trim().min(1).max(5000),
+  displayValue: z.string().trim().min(1).max(5000),
+  feedbackSnapshot: quizQuestionFeedbackSchema.optional(),
+  answeredAt: z.string().min(1),
+});
+
+export const quizSessionSchema = z.object({
+  id: z.string().min(1),
+  quizId: z.string().min(1),
+  quizTitle: z.string().min(1).max(300),
+  status: quizSessionStatusSchema,
+  questionIds: z.array(z.string().min(1)).optional(),
+  currentQuestionIndex: z.number().int().min(0),
+  totalQuestions: z.number().int().min(1),
+  answers: z.array(quizAnswerRecordSchema),
+  startedAt: z.string().min(1),
+  completedAt: z.string().nullable(),
+  updatedAt: z.string().min(1),
+});
+
 export const taskryDocumentSchema = z.object({
   schemaVersion: z.literal(1),
   metadata: z.object({
@@ -101,6 +178,7 @@ export const taskryDocumentSchema = z.object({
   lists: z.array(taskListSchema),
   tasks: z.array(taskSchema),
   notes: z.array(noteSchema).default([]),
+  quizSessions: z.array(quizSessionSchema).default([]),
 });
 
 export const putTasksRequestSchema = z.object({
@@ -184,5 +262,6 @@ export function createEmptyTaskryDocument(
     lists: [],
     tasks: [],
     notes: [],
+    quizSessions: [],
   };
 }

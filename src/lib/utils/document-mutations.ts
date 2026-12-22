@@ -7,6 +7,7 @@ import {
 import { rollOverOldTasks } from "@/lib/utils/settings-effects";
 import type {
   Note,
+  QuizSession,
   Task,
   TaskList,
   TaskryDocument,
@@ -306,4 +307,30 @@ export function applyCreateNote(
     updatedAt: nowIso,
   };
   return { ...prev, notes: [nextNote, ...(prev.notes ?? [])] };
+}
+
+export function applySaveQuizSession(
+  prev: TaskryDocument,
+  session: QuizSession,
+  nowIso: string,
+): TaskryDocument {
+  const existing = prev.quizSessions ?? [];
+  const stamped: QuizSession = { ...session, updatedAt: nowIso };
+  const idx = existing.findIndex((item) => item.id === stamped.id);
+  const nextSessions =
+    idx >= 0
+      ? existing.map((item, i) => (i === idx ? stamped : item))
+      : [stamped, ...existing];
+  return { ...prev, quizSessions: nextSessions };
+}
+
+export function applyDeleteQuizSession(
+  prev: TaskryDocument,
+  sessionId: string,
+): TaskryDocument {
+  const existing = prev.quizSessions ?? [];
+  return {
+    ...prev,
+    quizSessions: existing.filter((item) => item.id !== sessionId),
+  };
 }
