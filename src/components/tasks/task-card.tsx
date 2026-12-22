@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+  CalendarDays,
   Check,
   Clock,
   Copy,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { formatTaskDateRange } from "@/lib/utils/dates";
 import {
   formatTaskTime,
   getTaskTimeWindowStatus,
@@ -95,6 +97,7 @@ export function TaskCard({
   const completedSubtasks = task.subtasks.filter((s) => s.completed).length;
   const accentColor = task.color ?? null;
   const safeLink = sanitizeExternalUrl(task.link);
+  const dateRangeLabel = formatTaskDateRange(task.date, task.endDate);
   const formattedStart = formatTaskTime(task.startTime, timeFormat);
   const formattedEnd = formatTaskTime(task.endTime, timeFormat);
   const timeLabel =
@@ -170,6 +173,13 @@ export function TaskCard({
               <Badge className={PRIORITY_STYLES[task.priority]}>
                 {task.priority}
               </Badge>
+            ) : null}
+
+            {dateRangeLabel ? (
+              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                <CalendarDays className="h-3 w-3" />
+                {dateRangeLabel}
+              </span>
             ) : null}
 
             {timeLabel ? (

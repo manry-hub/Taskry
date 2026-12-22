@@ -82,6 +82,8 @@ function TaskEditorDialogInner({
   const [description, setDescription] = useState(task.description);
   const [previewMarkdown, setPreviewMarkdown] = useState(false);
   const [date, setDate] = useState(task.date ?? "");
+  const [taskEndDate, setTaskEndDate] = useState(task.endDate ?? "");
+  const [dateError, setDateError] = useState<string | null>(null);
   const [startTime, setStartTime] = useState(task.startTime ?? "");
   const [endTime, setEndTime] = useState(task.endTime ?? "");
   const [link, setLink] = useState(task.link ?? "");
@@ -97,6 +99,9 @@ function TaskEditorDialogInner({
     task.recurringRule?.daysOfWeek ?? [1, 2, 3, 4, 5],
   );
   const [endDate, setEndDate] = useState(task.recurringRule?.endDate ?? "");
+  const [autoMoveToToday, setAutoMoveToToday] = useState(
+    Boolean(task.autoMoveToToday),
+  );
   const [subtasks, setSubtasks] = useState<Subtask[]>(task.subtasks);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
 
@@ -145,14 +150,22 @@ function TaskEditorDialogInner({
       return;
     }
 
+    if (date && taskEndDate && taskEndDate < date) {
+      setDateError("End date must be on or after start date.");
+      return;
+    }
+
     onSave(task.id, {
       title: trimmedTitle,
       description,
       date: date || null,
+      endDate:
+        taskEndDate && (!date || taskEndDate > date) ? taskEndDate : null,
       startTime: startTime || null,
       endTime: endTime || null,
       link: normalizedLink,
       priority,
+      autoMoveToToday,
       recurringRule:
         frequency === "none"
           ? null
@@ -180,33 +193,49 @@ function TaskEditorDialogInner({
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
-            Date
-          </label>
-          <Input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="scheme-light dark:scheme-dark [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100"
-          />
+      <div className="space-y-1">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="task-start-date"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
+            >
+              Start Date
+            </label>
+            <Input
+              id="task-start-date"
+              type="date"
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value);
+                if (dateError) setDateError(null);
+              }}
+              className="scheme-light dark:scheme-dark [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="task-end-date"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
+            >
+              End Date
+            </label>
+            <Input
+              id="task-end-date"
+              type="date"
+              min={date || undefined}
+              value={taskEndDate}
+              onChange={(e) => {
+                setTaskEndDate(e.target.value);
+                if (dateError) setDateError(null);
+              }}
+              className="scheme-light dark:scheme-dark [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100"
+            />
+          </div>
         </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
-            Priority
-          </label>
-          <select
-            value={priority}
-            onChange={(e) => setPriority(e.target.value as TaskPriority)}
-            className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="none">None</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
-        </div>
+        {dateError ? (
+          <p className="text-xs text-destructive">{dateError}</p>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -225,6 +254,39 @@ function TaskEditorDialogInner({
           onChange={setEndTime}
         />
       </div>
+
+      <div>
+        <label
+          htmlFor="task-priority-select"
+          className="mb-1 block text-xs font-medium text-muted-foreground"
+        >
+          Priority
+        </label>
+        <select
+          id="task-priority-select"
+          value={priority}
+          onChange={(e) => setPriority(e.target.value as TaskPriority)}
+          className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <option value="none">None</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+
+        <TaskRecurrenceFields
+          frequency={frequency}
+          interval={interval}
+          endDate={endDate}
+          daysOfWeek={daysOfWeek}
+          autoMoveToToday={autoMoveToToday}
+          onFrequencyChange={setFrequency}
+          onIntervalChange={setInterval}
+          onEndDateChange={setEndDate}
+          onDaysOfWeekChange={setDaysOfWeek}
+          onAutoMoveToTodayChange={setAutoMoveToToday}
+        />
 
       <div>
         <label
@@ -251,17 +313,6 @@ function TaskEditorDialogInner({
           <p className="mt-1 text-xs text-destructive">{linkError}</p>
         ) : null}
       </div>
-
-        <TaskRecurrenceFields
-          frequency={frequency}
-          interval={interval}
-          endDate={endDate}
-          daysOfWeek={daysOfWeek}
-          onFrequencyChange={setFrequency}
-          onIntervalChange={setInterval}
-          onEndDateChange={setEndDate}
-          onDaysOfWeekChange={setDaysOfWeek}
-        />
 
         <div>
           <div className="mb-1 flex items-center justify-between">

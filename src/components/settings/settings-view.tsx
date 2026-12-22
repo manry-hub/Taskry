@@ -158,20 +158,6 @@ export function SettingsView({
           Behavior
         </h3>
         <SettingRow
-          htmlFor="setting-move-old"
-          label="Automatically move old tasks"
-          description="Move uncompleted past tasks to today when turned on."
-          control={
-            <Switch
-              id="setting-move-old"
-              checked={settings.autoMoveOldTasks}
-              onCheckedChange={(checked) =>
-                onUpdateSettings({ autoMoveOldTasks: checked })
-              }
-            />
-          }
-        />
-        <SettingRow
           htmlFor="setting-week-start"
           label="The week starts on"
           description="Choose the first day of the weekly planner."
