@@ -61,3 +61,35 @@ export function formatDayHeader(iso: string): {
     monthShort: date.toLocaleDateString("en-US", { month: "short" }),
   };
 }
+
+/** Returns whole-day difference (toIso - fromIso) safely without DST drift. */
+export function diffDaysIso(fromIso: string, toIso: string): number {
+  const [fy, fm, fd] = fromIso.split("-").map(Number);
+  const [ty, tm, td] = toIso.split("-").map(Number);
+  const fromUtc = Date.UTC(fy, (fm ?? 1) - 1, fd ?? 1);
+  const toUtc = Date.UTC(ty, (tm ?? 1) - 1, td ?? 1);
+  return Math.round((toUtc - fromUtc) / 86400000);
+}
+
+/** Returns true when a single-day or multi-day task spans dateIso. */
+export function isTaskOnDate(
+  task: { date: string | null; endDate?: string | null },
+  dateIso: string,
+): boolean {
+  if (!task.date) return false;
+  if (!task.endDate || task.endDate <= task.date) {
+    return task.date === dateIso;
+  }
+  return task.date <= dateIso && dateIso <= task.endDate;
+}
+
+/** Formats a compact multi-day range label (e.g. "Dec 23 – Dec 25"), or null for single-day tasks. */
+export function formatTaskDateRange(
+  startDate: string | null,
+  endDate: string | null | undefined,
+): string | null {
+  if (!startDate || !endDate || endDate <= startDate) return null;
+  const start = formatDayHeader(startDate);
+  const end = formatDayHeader(endDate);
+  return `${start.monthShort} ${start.dayNumber} – ${end.monthShort} ${end.dayNumber}`;
+}

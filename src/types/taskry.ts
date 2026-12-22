@@ -21,6 +21,7 @@ export type RecurrenceFrequency =
   | "weekly"
   | "monthly"
   | "weekdays"
+  | "weekends"
   | "custom";
 
 export interface RecurringRule {
@@ -44,6 +45,7 @@ export interface Task {
   title: string;
   description: string;
   date: string | null;
+  endDate?: string | null;
   startTime: string | null;
   endTime: string | null;
   priority: TaskPriority;
@@ -53,6 +55,7 @@ export interface Task {
   subtasks: Subtask[];
   recurringRule: RecurringRule | null;
   recurringGroupId?: string | null;
+  autoMoveToToday?: boolean;
   link?: string | null;
   position: number;
   createdAt: string;

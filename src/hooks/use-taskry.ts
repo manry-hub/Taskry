@@ -28,7 +28,9 @@ import {
   applyUpdateTask,
   createEntityId,
 } from "@/lib/utils/document-mutations";
+import { getTodayIsoDate } from "@/lib/utils/dates";
 import { removeRecurringOccurrences } from "@/lib/utils/recurrence";
+import { rollOverOldTasks } from "@/lib/utils/settings-effects";
 import { createEmptyTaskryDocument } from "@/lib/validations/taskry";
 import type {
   Note,
@@ -134,29 +136,22 @@ export function useTaskry() {
         }
 
         if (result.status === "conflict") {
-          if (hasNewerLocalEdits || needsFollowUpSyncRef.current) {
-            const reconciliation = reconcileDocuments(
-              latestDocRef.current,
-              result.conflict.remoteDocument,
-            );
-            if (!reconciliation.hasCollisions) {
-              latestDocRef.current = reconciliation.mergedDocument;
-              setDocument(reconciliation.mergedDocument);
-              shaRef.current = result.conflict.remoteSha;
-              setSha(result.conflict.remoteSha);
-              continue;
-            }
-            setConflict({
-              localDocument: latestDocRef.current,
-              remoteDocument: result.conflict.remoteDocument,
-              remoteSha: result.conflict.remoteSha,
-              conflictingTaskIds: reconciliation.conflictingTaskIds,
-            });
-            setSyncStatus("conflict");
-            break;
-          }
-          setConflict(result.conflict);
-          setSyncStatus("conflict");
+          const remoteDoc = result.conflict.remoteDocument;
+          const remoteSha = result.conflict.remoteSha;
+          lastSyncedDocRef.current = remoteDoc;
+          latestDocRef.current = remoteDoc;
+          shaRef.current = remoteSha;
+          setDocument(remoteDoc);
+          setSha(remoteSha);
+          setConflict(null);
+          setHasPendingChanges(false);
+          setSyncStatus("saved");
+          await saveLocalSyncState({
+            cachedDocument: remoteDoc,
+            lastKnownSha: remoteSha,
+            hasPendingChanges: false,
+            pendingUpdatedAt: null,
+          });
           break;
         }
 
@@ -211,15 +206,29 @@ export function useTaskry() {
         return;
       }
 
-      const initialDoc = initial.document;
-      const shouldSyncInitial = initial.hasPendingChanges && !initial.conflict;
+      const nowIso = new Date().toISOString();
+      const rolled = rollOverOldTasks(
+        initial.document.tasks,
+        getTodayIsoDate(),
+        nowIso,
+        { onlyAutoMoveEnabled: true },
+      );
+      const initialDoc: TaskryDocument = rolled.changed
+        ? {
+            ...initial.document,
+            tasks: rolled.tasks,
+            metadata: { ...initial.document.metadata, updatedAt: nowIso },
+          }
+        : initial.document;
+      const shouldSyncInitial =
+        (initial.hasPendingChanges || rolled.changed) && !initial.conflict;
 
       latestDocRef.current = initialDoc;
       setDocument(initialDoc);
       setConflict(initial.conflict ?? null);
-      setHasPendingChanges(initial.hasPendingChanges);
+      setHasPendingChanges(initial.hasPendingChanges || rolled.changed);
       setSyncStatus(initial.status);
-      if (!initial.hasPendingChanges && initial.status === "saved") {
+      if (!initial.hasPendingChanges && !rolled.changed && initial.status === "saved") {
         lastSyncedDocRef.current = initialDoc;
       }
       if (shouldSyncInitial && (typeof navigator === "undefined" || navigator.onLine)) {
