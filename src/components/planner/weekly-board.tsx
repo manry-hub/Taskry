@@ -23,11 +23,7 @@ import { Plus } from "lucide-react";
 import { TaskCard } from "@/components/tasks/task-card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import {
-  formatDayHeader,
-  getTodayIsoDate,
-  isTaskOnDate,
-} from "@/lib/utils/dates";
+import { formatDayHeader, getTodayIsoDate } from "@/lib/utils/dates";
 import { sortTasksWithCompletedLast } from "@/lib/utils/settings-effects";
 import type { Task, TimeFormat } from "@/types/taskry";
 
@@ -125,7 +121,7 @@ function DayColumn({
       </header>
 
       <SortableContext
-        items={tasks.filter((t) => t.date === dateIso).map((t) => t.id)}
+        items={tasks.map((t) => t.id)}
         strategy={verticalListSortingStrategy}
       >
         <div className="flex-1 space-y-2">
@@ -136,10 +132,10 @@ function DayColumn({
           ) : (
             tasks.map((task) => (
               <TaskCard
-                key={`${dateIso}:${task.id}`}
+                key={task.id}
                 task={task}
                 timeFormat={timeFormat}
-                sortable={task.date === dateIso}
+                sortable
                 showSubtasks
                 moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
                 onToggleComplete={onToggleComplete}
@@ -269,7 +265,7 @@ export function WeeklyBoard({
       >
         {weekDays.map((dateIso) => {
           const dayTasks = sortTasksWithCompletedLast(
-            tasks.filter((t) => isTaskOnDate(t, dateIso)),
+            tasks.filter((t) => t.date === dateIso),
             moveCompletedToBottom,
           );
 

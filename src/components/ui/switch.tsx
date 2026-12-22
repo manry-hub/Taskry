@@ -7,6 +7,7 @@ interface SwitchProps {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   ariaLabel?: string;
+  disabled?: boolean;
 }
 
 /** Accessible toggle switch primitive following Taskry OKLCH tokens. */
@@ -15,6 +16,7 @@ export function Switch({
   checked,
   onCheckedChange,
   ariaLabel,
+  disabled = false,
 }: SwitchProps) {
   return (
     <button
@@ -23,9 +25,13 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
-      onClick={() => onCheckedChange(!checked)}
+      disabled={disabled}
+      onClick={() => {
+        if (!disabled) onCheckedChange(!checked);
+      }}
       className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
         checked ? "bg-primary" : "bg-muted-foreground/30",
       )}
     >
