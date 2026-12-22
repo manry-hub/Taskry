@@ -12,7 +12,6 @@ import {
   X,
 } from "lucide-react";
 import { NotesView } from "@/components/notes/notes-view";
-import { ConflictDialog } from "@/components/planner/conflict-dialog";
 import { HeaderCalendarPopover } from "@/components/planner/header-calendar-popover";
 import { HeaderSearchBox } from "@/components/planner/header-search-box";
 import { StatsTasksDialog } from "@/components/planner/stats-tasks-dialog";
@@ -40,7 +39,6 @@ export function TaskryWorkspace() {
   const {
     document,
     syncStatus,
-    conflict,
     createTask,
     updateTask,
     deleteTask,
@@ -58,7 +56,6 @@ export function TaskryWorkspace() {
     saveQuizSession,
     deleteQuizSession,
     importDocument,
-    resolveConflict,
   } = useTaskry();
 
   const [activeView, setActiveView] = useState<WorkspaceView>("week");
@@ -427,8 +424,6 @@ export function TaskryWorkspace() {
           setStatsFilter(null);
         }}
       />
-
-      <ConflictDialog conflict={conflict} onResolve={resolveConflict} />
     </div>
   );
 }

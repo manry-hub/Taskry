@@ -11,6 +11,7 @@ export const recurrenceFrequencySchema = z.enum([
   "weekly",
   "monthly",
   "weekdays",
+  "weekends",
   "custom",
 ]);
 
@@ -35,6 +36,7 @@ export const taskSchema = z.object({
   title: z.string().min(1).max(500),
   description: z.string().max(20000).default(""),
   date: z.string().regex(isoDateRegex).nullable(),
+  endDate: z.string().regex(isoDateRegex).nullable().default(null),
   startTime: z.string().regex(timeRegex).nullable(),
   endTime: z.string().regex(timeRegex).nullable(),
   priority: taskPrioritySchema,
@@ -44,6 +46,7 @@ export const taskSchema = z.object({
   subtasks: z.array(subtaskSchema),
   recurringRule: recurringRuleSchema.nullable(),
   recurringGroupId: z.string().min(1).nullable().default(null),
+  autoMoveToToday: z.boolean().default(false),
   link: z.string().max(2048).nullable().default(null),
   position: z.number(),
   createdAt: z.string().min(1),

@@ -1,4 +1,4 @@
-import { getTodayIsoDate } from "@/lib/utils/dates";
+import { addDaysIso, diffDaysIso, getTodayIsoDate } from "@/lib/utils/dates";
 import {
   createNextRecurringTask,
   materializeRecurringOccurrences,
@@ -84,9 +84,20 @@ export function applyUpdateTask(
         ? null
         : (task.recurringGroupId ?? createEntityId());
 
+    const candidateDate = patch.date !== undefined ? patch.date : task.date;
+    const todayIso = getTodayIsoDate();
+    const nextDate =
+      patch.autoMoveToToday === true &&
+      !task.autoMoveToToday &&
+      !(patch.completed ?? task.completed) &&
+      candidateDate &&
+      candidateDate < todayIso
+        ? todayIso
+        : candidateDate;
     const updated: Task = {
       ...task,
       ...patch,
+      date: nextDate,
       recurringRule: nextRecurringRule,
       recurringGroupId: nextGroupId,
       updatedAt: nowIso,
@@ -216,9 +227,22 @@ export function applyMoveTaskToDateAndOrder(
       ? sameDay.length
       : Math.max(0, Math.min(targetIndex, sameDay.length));
 
+  let nextEndDate = moving.endDate ?? null;
+  if (moving.endDate && moving.date && targetDate) {
+    if (moving.endDate > moving.date) {
+      const deltaDays = diffDaysIso(moving.date, targetDate);
+      nextEndDate = addDaysIso(moving.endDate, deltaDays);
+    } else {
+      nextEndDate = null;
+    }
+  } else if (!targetDate) {
+    nextEndDate = null;
+  }
+
   const updatedMoving: Task = {
     ...moving,
     date: targetDate,
+    endDate: nextEndDate,
     updatedAt: nowIso,
   };
 
@@ -283,7 +307,9 @@ export function applyUpdateSettings(
   const nextSettings = { ...prev.settings, ...patch };
   let nextTasks = prev.tasks;
   if (patch.autoMoveOldTasks === true) {
-    const rolled = rollOverOldTasks(prev.tasks, getTodayIsoDate(), nowIso);
+    const rolled = rollOverOldTasks(prev.tasks, getTodayIsoDate(), nowIso, {
+      onlyAutoMoveEnabled: true,
+    });
     if (rolled.changed) {
       nextTasks = rolled.tasks;
     }

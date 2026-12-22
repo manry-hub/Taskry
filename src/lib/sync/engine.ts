@@ -97,23 +97,23 @@ export async function loadInitialTaskryState(): Promise<{
         };
       }
 
-      // Remote has diverged or local has no baseline SHA: reconcile instead of overwriting.
+      // Remote has diverged or local has no baseline SHA: reconcile, preferring remote on collisions.
       const reconciliation = reconcileDocuments(
         normalizedLocalDoc,
         normalizedRemoteDoc,
       );
       if (reconciliation.hasCollisions) {
+        await saveLocalSyncState({
+          cachedDocument: normalizedRemoteDoc,
+          lastKnownSha: remote.sha,
+          hasPendingChanges: false,
+          pendingUpdatedAt: null,
+        });
         return {
-          document: normalizedLocalDoc,
+          document: normalizedRemoteDoc,
           sha: remote.sha,
-          status: "conflict",
-          hasPendingChanges: true,
-          conflict: {
-            localDocument: normalizedLocalDoc,
-            remoteDocument: normalizedRemoteDoc,
-            remoteSha: remote.sha,
-            conflictingTaskIds: reconciliation.conflictingTaskIds,
-          },
+          status: "saved",
+          hasPendingChanges: false,
         };
       }
 
@@ -230,14 +230,16 @@ export async function syncDocumentToRemote(
         }
       }
 
+      await saveLocalSyncState({
+        cachedDocument: latest.document,
+        lastKnownSha: latest.sha,
+        hasPendingChanges: false,
+        pendingUpdatedAt: null,
+      });
       return {
-        status: "conflict",
-        conflict: {
-          localDocument,
-          remoteDocument: latest.document,
-          remoteSha: latest.sha,
-          conflictingTaskIds: reconciliation.conflictingTaskIds,
-        },
+        status: "saved",
+        document: latest.document,
+        sha: latest.sha,
       };
     }
 

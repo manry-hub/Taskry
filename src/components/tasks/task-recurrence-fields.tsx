@@ -2,6 +2,7 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import type { RecurrenceFrequency } from "@/types/taskry";
 
@@ -20,22 +21,26 @@ interface TaskRecurrenceFieldsProps {
   interval: string;
   endDate: string;
   daysOfWeek: number[];
+  autoMoveToToday: boolean;
   onFrequencyChange: (value: RecurrenceFrequency | "none") => void;
   onIntervalChange: (value: string) => void;
   onEndDateChange: (value: string) => void;
   onDaysOfWeekChange: Dispatch<SetStateAction<number[]>>;
+  onAutoMoveToTodayChange: (checked: boolean) => void;
 }
 
-/** Recurrence frequency, interval, end-date, and weekday selector fields for TaskEditorDialog. */
+/** Recurrence and per-task auto-move fields for TaskEditorDialog. */
 export function TaskRecurrenceFields({
   frequency,
   interval,
   endDate,
   daysOfWeek,
+  autoMoveToToday,
   onFrequencyChange,
   onIntervalChange,
   onEndDateChange,
   onDaysOfWeekChange,
+  onAutoMoveToTodayChange,
 }: TaskRecurrenceFieldsProps) {
   return (
     <>
@@ -56,10 +61,32 @@ export function TaskRecurrenceFields({
             <option value="weekly">Weekly</option>
             <option value="monthly">Monthly</option>
             <option value="weekdays">Weekdays (Mon–Fri)</option>
+            <option value="weekends">Weekends (Sat–Sun)</option>
             <option value="custom">Custom interval (days)</option>
           </select>
         </div>
-        {frequency !== "none" && frequency !== "weekdays" ? (
+        <div>
+          <label
+            htmlFor="task-auto-move-today"
+            className="mb-1 block text-xs font-medium text-muted-foreground"
+          >
+            Auto-move to today
+          </label>
+          <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-background px-2.5">
+            <span className="truncate text-xs text-muted-foreground">
+              {autoMoveToToday ? "On if past due" : "Off"}
+            </span>
+            <Switch
+              id="task-auto-move-today"
+              checked={autoMoveToToday}
+              onCheckedChange={onAutoMoveToTodayChange}
+              ariaLabel="Automatically move this uncompleted past task to today"
+            />
+          </div>
+        </div>
+        {frequency !== "none" &&
+        frequency !== "weekdays" &&
+        frequency !== "weekends" ? (
           <div>
             <label className="mb-1 block text-xs font-medium text-muted-foreground">
               Repeat Every (interval)

@@ -66,6 +66,17 @@ export function getNextOccurrenceDate(
       nextIso = candidate;
       break;
     }
+    case "weekends": {
+      let candidate = addDaysIso(currentDateIso, 1);
+      while (
+        parseIsoDate(candidate).getDay() !== 0 &&
+        parseIsoDate(candidate).getDay() !== 6
+      ) {
+        candidate = addDaysIso(candidate, 1);
+      }
+      nextIso = candidate;
+      break;
+    }
     case "custom":
       nextIso = addDaysIso(currentDateIso, interval);
       break;
