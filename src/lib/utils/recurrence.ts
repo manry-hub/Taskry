@@ -1,4 +1,5 @@
 import { addDaysIso, formatIsoDate, parseIsoDate } from "@/lib/utils/dates";
+import { createTaskActivityEntry } from "@/lib/utils/task-activity";
 import type { RecurringRule, Task } from "@/types/taskry";
 
 /**
@@ -133,6 +134,14 @@ export function createNextRecurringTask(
       createdAt: nowIso,
       updatedAt: nowIso,
     })),
+    activityLog: [
+      createTaskActivityEntry(
+        "created",
+        "Created from recurring schedule",
+        nowIso,
+        createId,
+      ),
+    ],
     createdAt: nowIso,
     updatedAt: nowIso,
   };
@@ -186,6 +195,14 @@ export function materializeRecurringOccurrences(
           createdAt: nowIso,
           updatedAt: nowIso,
         })),
+        activityLog: [
+          createTaskActivityEntry(
+            "created",
+            "Created from recurring schedule",
+            nowIso,
+            createId,
+          ),
+        ],
         createdAt: nowIso,
         updatedAt: nowIso,
       };

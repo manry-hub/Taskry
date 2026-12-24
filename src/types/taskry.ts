@@ -40,6 +40,25 @@ export interface Subtask {
   updatedAt: string;
 }
 
+export type TaskActivityAction =
+  | "created"
+  | "updated"
+  | "completed"
+  | "reopened"
+  | "moved"
+  | "auto_moved"
+  | "subtask_added"
+  | "subtask_completed"
+  | "subtask_reopened"
+  | "subtask_deleted";
+
+export interface TaskActivityEntry {
+  id: string;
+  action: TaskActivityAction;
+  message: string;
+  at: string;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -58,6 +77,7 @@ export interface Task {
   autoMoveToToday?: boolean;
   link?: string | null;
   position: number;
+  activityLog?: TaskActivityEntry[];
   createdAt: string;
   updatedAt: string;
 }

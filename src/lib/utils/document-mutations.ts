@@ -5,6 +5,12 @@ import {
   removeRecurringOccurrences,
 } from "@/lib/utils/recurrence";
 import { rollOverOldTasks } from "@/lib/utils/settings-effects";
+import {
+  appendTaskActivity,
+  buildTaskUpdateActivities,
+  createTaskActivityEntry,
+  formatShortIsoDate,
+} from "@/lib/utils/task-activity";
 import type {
   Note,
   QuizSession,
@@ -53,6 +59,9 @@ export function applyCreateTask(
     recurringGroupId: null,
     link: null,
     position: sameDayCount,
+    activityLog: [
+      createTaskActivityEntry("created", "Task created", nowIso, createEntityId),
+    ],
     createdAt: nowIso,
     updatedAt: nowIso,
   };
@@ -109,7 +118,7 @@ export function applyUpdateTask(
         nextDate = targetDate;
       }
     }
-    const updated: Task = {
+    const baseUpdated: Task = {
       ...task,
       ...patch,
       date: nextDate,
@@ -119,6 +128,19 @@ export function applyUpdateTask(
       recurringGroupId: nextGroupId,
       updatedAt: nowIso,
     };
+    const updateEntries = buildTaskUpdateActivities(
+      task,
+      baseUpdated,
+      nowIso,
+      createEntityId,
+    );
+    const updated: Task =
+      updateEntries.length > 0
+        ? {
+            ...baseUpdated,
+            activityLog: appendTaskActivity(task.activityLog, updateEntries),
+          }
+        : baseUpdated;
     updatedSource = updated;
     return updated;
   });
@@ -162,6 +184,14 @@ export function applyDuplicateTask(
       createdAt: nowIso,
       updatedAt: nowIso,
     })),
+    activityLog: [
+      createTaskActivityEntry(
+        "created",
+        `Duplicated from "${source.title.slice(0, 60)}"`,
+        nowIso,
+        createEntityId,
+      ),
+    ],
     createdAt: nowIso,
     updatedAt: nowIso,
   };
@@ -177,9 +207,16 @@ export function applyToggleTaskCompleted(
   const updatedTasks = prev.tasks.map((task) => {
     if (task.id !== taskId) return task;
     const nextCompleted = !task.completed;
+    const entry = createTaskActivityEntry(
+      nextCompleted ? "completed" : "reopened",
+      nextCompleted ? "Marked task as completed" : "Reopened task",
+      nowIso,
+      createEntityId,
+    );
     const updated: Task = {
       ...task,
       completed: nextCompleted,
+      activityLog: appendTaskActivity(task.activityLog, [entry]),
       updatedAt: nowIso,
     };
     if (nextCompleted && updated.recurringRule) {
@@ -210,13 +247,26 @@ export function applyToggleSubtaskCompleted(
     ...prev,
     tasks: prev.tasks.map((task) => {
       if (task.id !== taskId) return task;
+      const targetSub = task.subtasks.find((sub) => sub.id === subtaskId);
+      const nextSubtasks = task.subtasks.map((sub) =>
+        sub.id === subtaskId
+          ? { ...sub, completed: !sub.completed, updatedAt: nowIso }
+          : sub,
+      );
+      const entry = targetSub
+        ? createTaskActivityEntry(
+            !targetSub.completed ? "subtask_completed" : "subtask_reopened",
+            `${!targetSub.completed ? "Completed" : "Reopened"} subtask "${targetSub.title.slice(0, 60)}"`,
+            nowIso,
+            createEntityId,
+          )
+        : null;
       return {
         ...task,
-        subtasks: task.subtasks.map((sub) =>
-          sub.id === subtaskId
-            ? { ...sub, completed: !sub.completed, updatedAt: nowIso }
-            : sub,
-        ),
+        subtasks: nextSubtasks,
+        activityLog: entry
+          ? appendTaskActivity(task.activityLog, [entry])
+          : task.activityLog,
         updatedAt: nowIso,
       };
     }),
@@ -256,10 +306,23 @@ export function applyMoveTaskToDateAndOrder(
     nextEndDate = null;
   }
 
+  const dateChanged = moving.date !== targetDate;
+  const moveEntry = dateChanged
+    ? createTaskActivityEntry(
+        "moved",
+        `Moved date: ${formatShortIsoDate(moving.date)} → ${formatShortIsoDate(targetDate)}`,
+        nowIso,
+        createEntityId,
+      )
+    : null;
+
   const updatedMoving: Task = {
     ...moving,
     date: targetDate,
     endDate: nextEndDate,
+    activityLog: moveEntry
+      ? appendTaskActivity(moving.activityLog, [moveEntry])
+      : moving.activityLog,
     updatedAt: nowIso,
   };
 
