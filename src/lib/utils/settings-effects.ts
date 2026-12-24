@@ -1,4 +1,9 @@
 import { parseIsoDate } from "@/lib/utils/dates";
+import {
+  appendTaskActivity,
+  createTaskActivityEntry,
+  formatShortIsoDate,
+} from "@/lib/utils/task-activity";
 import type { Subtask, Task, TimeFormat } from "@/types/taskry";
 
 /**
@@ -25,7 +30,17 @@ export function rollOverOldTasks(
           : todayIso;
       if (targetDate > task.date) {
         changed = true;
-        return { ...task, date: targetDate, updatedAt: nowIso };
+        const entry = createTaskActivityEntry(
+          "auto_moved",
+          `Auto-moved: ${formatShortIsoDate(task.date)} → ${formatShortIsoDate(targetDate)}`,
+          nowIso,
+        );
+        return {
+          ...task,
+          date: targetDate,
+          activityLog: appendTaskActivity(task.activityLog, [entry]),
+          updatedAt: nowIso,
+        };
       }
     }
     return task;
