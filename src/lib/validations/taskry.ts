@@ -56,6 +56,7 @@ export const taskSchema = z.object({
   title: z.string().min(1).max(500),
   description: z.string().max(20000).default(""),
   date: z.string().regex(isoDateRegex).nullable(),
+  startDate: z.string().regex(isoDateRegex).nullable().optional(),
   endDate: z.string().regex(isoDateRegex).nullable().default(null),
   startTime: z.string().regex(timeRegex).nullable(),
   endTime: z.string().regex(timeRegex).nullable(),

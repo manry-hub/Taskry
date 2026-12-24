@@ -126,6 +126,7 @@ export function createNextRecurringTask(
     ...completedTask,
     id: createId(),
     date: nextDate,
+    startDate: nextDate,
     completed: false,
     subtasks: completedTask.subtasks.map((sub) => ({
       ...sub,
@@ -187,6 +188,7 @@ export function materializeRecurringOccurrences(
         ...sourceTask,
         id: createId(),
         date: nextDate,
+        startDate: nextDate,
         completed: false,
         subtasks: sourceTask.subtasks.map((sub) => ({
           ...sub,
