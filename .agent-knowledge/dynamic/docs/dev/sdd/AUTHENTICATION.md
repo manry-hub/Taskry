@@ -1,24 +1,47 @@
 # Authentication Plan — Taskry
 
-> **Status:** `PLANNING` — New Project Mode. Human/app-level authentication is **NOT APPLICABLE** by user decision (2026-12-06), superseding `PR-TI.md` Section 7.
-> **Purpose:** Human and service identities and credential lifecycle.
+> **Status:** `IMPLEMENTED` — Updated 2026-12-25 to reflect single-user `HttpOnly` cookie auth, `/api/v1/*` bearer auth, `/api/health` keep-alive auth, and production fail-closed defaults.
+> **Purpose:** Human and service identities, session mechanics, and credential lifecycle.
 
 ## 1. Identities
 
-| Identity | Type | Credential Source | Scope |
+| Identity | Type | Credential Source | Protected Surface |
 | --- | --- | --- | --- |
-| Primary Owner | Human (Single User) | None (app-level login omitted) | Direct access to Taskry UI and `/api/tasks` (optionally gated externally via Vercel Deployment Protection). |
-| Taskry Server (GitHub Client) | Service Identity | `GITHUB_TOKEN` (server-side env var, GitHub PAT) | Authenticates server-to-GitHub Contents API requests for `GITHUB_OWNER/GITHUB_REPO`. Never exposed to the browser. |
+| Primary Owner | Human (Single User) | `TASKRY_APP_PASSWORD` → signed `taskry_session` cookie | Workspace routes (`/`, `/notes`, `/canvas`, `/quiz`, `/settings`), `/api/tasks`, `/api/canvases*` |
+| REST API Client | Service / Automation | `TASKRY_API_KEY` (`Authorization: Bearer <key>`) | `/api/v1/tasks*`, `/api/v1/notes*` |
+| Keep-Alive Workflow | Service (GitHub Actions) | `KEEPALIVE_SECRET` (fallback `CRON_SECRET`) (`Authorization: Bearer <secret>`) | `GET /api/health` |
 
 ---
 
-## 2. Human Authentication Flow (Not Applicable)
+## 2. Human Authentication Flow
 
-App-level password login (`POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session`, `TASKRY_ACCESS_PASSWORD`, and `TASKRY_SESSION_SECRET`) is **omitted** per user decision (2026-12-06). See [ADR-002](file:///home/ughway/Debiancode/Myprojects/Taskry/.agent-knowledge/dynamic/docs/notes/ADR-002-single-password-httponly-session.md).
+1. **Login (`POST /api/auth/login`)**
+   - Rejects cross-origin requests (`isSameOriginRequest()`).
+   - Rate-limits failed attempts (8 per 60s per client key; bounded `Map`).
+   - Validates password with Zod (`min(1).max(500)`) and verifies against `TASKRY_APP_PASSWORD` using SHA-256 + `crypto.timingSafeEqual`.
+   - Issues an HMAC-SHA256 signed token (`<base64url({ exp })>.<sig>`) in `taskry_session` (`HttpOnly`, `SameSite=Lax`, `Secure` in production, `Path=/`, 7-day TTL).
+2. **Session Verification**
+   - Server Components (`WorkspaceLayout`, `LoginPage`) call `hasValidServerSession()`.
+   - API routes (`/api/tasks`, `/api/canvases*`) call `checkAppAuth(request)` (also enforces same-origin CSRF check for unsafe methods).
+   - `GET /api/auth/status` returns `{ authEnabled, authenticated }`.
+3. **Logout (`POST /api/auth/logout`)**
+   - Rejects cross-origin requests (`isSameOriginRequest()`).
+   - Clears `taskry_session` with `maxAge: 0`.
+4. **Signing Key Policy (`getSigningKey`)**
+   - In production (`NODE_ENV === "production"`), `TASKRY_SESSION_SECRET` is **required** and must be **at least 32 characters**.
+   - Outside production, falls back to `sha256("taskry-session:" + TASKRY_APP_PASSWORD)` for local convenience.
 
 ---
 
-## 3. Service Credential Lifecycle
+## 3. Fail-Closed vs. Local Open Mode
 
-- **`GITHUB_TOKEN` Rotation:** Managed via Vercel environment variables and GitHub PAT settings; rotating the token requires updating Vercel env vars and redeploying/reloading serverless functions.
-- **Public Exposure Tradeoff:** Because `/api/tasks` has no app-level session gate, anyone with the Vercel URL can read and write `data/tasks.json` unless Vercel Deployment Protection or network-level access control is enabled.
+- **Development / Test (`NODE_ENV !== "production"`):** Unset `TASKRY_APP_PASSWORD`, `TASKRY_API_KEY`, or `KEEPALIVE_SECRET` allows open local access.
+- **Production (`NODE_ENV === "production"`):** Unset secrets **fail closed** (return `401` / redirect to `/login`) unless `TASKRY_ALLOW_OPEN_ACCESS=true` is explicitly set.
+
+---
+
+## 4. Credential Lifecycle
+
+- Rotate `TASKRY_SESSION_SECRET` in hosting env vars to immediately invalidate all issued session cookies.
+- Rotate `TASKRY_APP_PASSWORD`, `TASKRY_API_KEY`, and `KEEPALIVE_SECRET` (plus GitHub Actions Secret) independently per service surface.
+- Never commit `.env` or store secrets with `NEXT_PUBLIC_`.
