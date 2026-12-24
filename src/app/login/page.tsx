@@ -1,22 +1,12 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/login-form";
-import {
-  SESSION_COOKIE_NAME,
-  isAppAuthEnabled,
-  verifySessionToken,
-} from "@/lib/auth/session";
+import { hasValidServerSession } from "@/lib/auth/server-session";
+import { isAppAuthEnabled } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
-  if (!isAppAuthEnabled()) {
-    redirect("/");
-  }
-
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  if (verifySessionToken(token)) {
+  if (!isAppAuthEnabled() || (await hasValidServerSession())) {
     redirect("/");
   }
 

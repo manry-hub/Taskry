@@ -439,20 +439,6 @@ export function useTaskry() {
     [mutateDocument],
   );
 
-  const toggleNotePinned = useCallback(
-    (noteId: string) => {
-      mutateDocument((prev, nowIso) => ({
-        ...prev,
-        notes: (prev.notes ?? []).map((note) =>
-          note.id === noteId
-            ? { ...note, pinned: !note.pinned, updatedAt: nowIso }
-            : note,
-        ),
-      }));
-    },
-    [mutateDocument],
-  );
-
   const importDocument = useCallback(
     (imported: TaskryDocument, mode: "replace" | "merge") => {
       mutateDocument((prev, nowIso) => {
@@ -554,7 +540,6 @@ export function useTaskry() {
     createNote,
     updateNote,
     deleteNote,
-    toggleNotePinned,
     saveQuizSession,
     deleteQuizSession,
     importDocument,
