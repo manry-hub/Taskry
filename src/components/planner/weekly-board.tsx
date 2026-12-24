@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -8,10 +8,13 @@ import {
   MouseSensor,
   TouchSensor,
   closestCorners,
+  pointerWithin,
   useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
+  type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
 import {
@@ -19,11 +22,11 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { TaskCard } from "@/components/tasks/task-card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { formatDayHeader, getTodayIsoDate } from "@/lib/utils/dates";
+import { addDaysIso, formatDayHeader, getTodayIsoDate } from "@/lib/utils/dates";
 import { sortTasksWithCompletedLast } from "@/lib/utils/settings-effects";
 import type { Task, TimeFormat } from "@/types/taskry";
 
@@ -45,6 +48,56 @@ interface WeeklyBoardProps {
     targetDate: string | null,
     targetIndex?: number,
   ) => void;
+  onShiftWeek?: (deltaDays: number) => void;
+}
+
+const WEEK_FLIP_INITIAL_DELAY_MS = 650;
+const WEEK_FLIP_REPEAT_INTERVAL_MS = 1000;
+
+const weekFirstCollisionDetection: CollisionDetection = (args) => {
+  const pointerCollisions = pointerWithin(args);
+  const weekHit = pointerCollisions.find(
+    (c) => c.id === "week:prev" || c.id === "week:next",
+  );
+  if (weekHit) return [weekHit];
+  return closestCorners(args);
+};
+
+function WeekEdgeDropZone({
+  direction,
+  active,
+}: {
+  direction: "prev" | "next";
+  active: boolean;
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `week:${direction}`,
+  });
+  const isPrev = direction === "prev";
+  const Icon = isPrev ? ChevronLeft : ChevronRight;
+  const label = isPrev ? "Prev week" : "Next week";
+
+  return (
+    <div
+      ref={setNodeRef}
+      aria-hidden={!active}
+      aria-label={`Drop to move task to ${isPrev ? "previous" : "next"} week`}
+      className={cn(
+        "absolute inset-y-0 z-40 flex w-16 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed text-center transition-all duration-150 md:w-20",
+        isPrev ? "left-0" : "right-0",
+        active
+          ? isOver
+            ? "border-primary bg-primary/20 text-primary opacity-100 shadow-md"
+            : "border-primary/40 bg-background/90 text-muted-foreground opacity-100 backdrop-blur-xs"
+          : "pointer-events-none border-transparent opacity-0",
+      )}
+    >
+      <Icon className="h-5 w-5" />
+      <span className="px-1 text-[10px] font-medium leading-tight">
+        {label}
+      </span>
+    </div>
+  );
 }
 
 interface DayColumnProps {
@@ -184,12 +237,35 @@ export function WeeklyBoard({
   onDuplicateTask,
   onDeleteTask,
   onMoveTask,
+  onShiftWeek,
 }: WeeklyBoardProps) {
   const todayIso = getTodayIsoDate();
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [overWeekZone, setOverWeekZone] = useState<"prev" | "next" | null>(
+    null,
+  );
   const activeTask = activeTaskId
     ? tasks.find((task) => task.id === activeTaskId) ?? null
     : null;
+
+  useEffect(() => {
+    if (!activeTaskId || !overWeekZone || !onShiftWeek) return;
+    const delta = overWeekZone === "prev" ? -7 : 7;
+    let intervalId: number | undefined;
+    const timeoutId = window.setTimeout(() => {
+      onShiftWeek(delta);
+      intervalId = window.setInterval(() => {
+        onShiftWeek(delta);
+      }, WEEK_FLIP_REPEAT_INTERVAL_MS);
+    }, WEEK_FLIP_INITIAL_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (intervalId !== undefined) {
+        window.clearInterval(intervalId);
+      }
+    };
+  }, [activeTaskId, overWeekZone, onShiftWeek]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -203,19 +279,48 @@ export function WeeklyBoard({
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveTaskId(String(event.active.id));
+    setOverWeekZone(null);
+  };
+
+  const handleDragOver = (event: DragOverEvent) => {
+    const overId = event.over ? String(event.over.id) : null;
+    if (overId === "week:prev") {
+      setOverWeekZone("prev");
+    } else if (overId === "week:next") {
+      setOverWeekZone("next");
+    } else {
+      setOverWeekZone(null);
+    }
   };
 
   const handleDragCancel = () => {
     setActiveTaskId(null);
+    setOverWeekZone(null);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
-    setActiveTaskId(null);
     const { active, over } = event;
+    const currentActiveTask = tasks.find(
+      (task) => task.id === String(active.id),
+    );
+    setActiveTaskId(null);
+    setOverWeekZone(null);
     if (!over) return;
 
     const activeId = String(active.id);
     const overId = String(over.id);
+
+    if (overId === "week:prev" || overId === "week:next") {
+      const delta = overId === "week:prev" ? -7 : 7;
+      const targetDate = currentActiveTask?.date
+        ? addDaysIso(currentActiveTask.date, delta)
+        : null;
+      if (targetDate) {
+        onMoveTask(activeId, targetDate);
+        onShiftWeek?.(delta);
+      }
+      return;
+    }
 
     if (overId.startsWith("day:")) {
       const targetDate = overId.replace("day:", "");
@@ -252,40 +357,49 @@ export function WeeklyBoard({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={weekFirstCollisionDetection}
       onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
       onDragCancel={handleDragCancel}
       onDragEnd={handleDragEnd}
     >
-      <div
-        className={cn(
-          "flex w-full gap-3 overflow-x-auto pb-2 lg:grid lg:overflow-x-visible",
-          desktopGridClass,
-        )}
-      >
-        {weekDays.map((dateIso) => {
-          const dayTasks = sortTasksWithCompletedLast(
-            tasks.filter((t) => t.date === dateIso),
-            moveCompletedToBottom,
-          );
+      <div className="relative">
+        {onShiftWeek ? (
+          <>
+            <WeekEdgeDropZone direction="prev" active={Boolean(activeTaskId)} />
+            <WeekEdgeDropZone direction="next" active={Boolean(activeTaskId)} />
+          </>
+        ) : null}
+        <div
+          className={cn(
+            "flex w-full gap-3 overflow-x-auto pb-2 lg:grid lg:overflow-x-visible",
+            desktopGridClass,
+          )}
+        >
+          {weekDays.map((dateIso) => {
+            const dayTasks = sortTasksWithCompletedLast(
+              tasks.filter((t) => t.date === dateIso),
+              moveCompletedToBottom,
+            );
 
-          return (
-            <DayColumn
-              key={dateIso}
-              dateIso={dateIso}
-              isToday={dateIso === todayIso}
-              tasks={dayTasks}
-              timeFormat={timeFormat}
-              moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
-              onCreateTask={onCreateTask}
-              onToggleComplete={onToggleComplete}
-              onToggleSubtask={onToggleSubtask}
-              onEditTask={onEditTask}
-              onDuplicateTask={onDuplicateTask}
-              onDeleteTask={onDeleteTask}
-            />
-          );
-        })}
+            return (
+              <DayColumn
+                key={dateIso}
+                dateIso={dateIso}
+                isToday={dateIso === todayIso}
+                tasks={dayTasks}
+                timeFormat={timeFormat}
+                moveCompletedSubtasksToBottom={moveCompletedSubtasksToBottom}
+                onCreateTask={onCreateTask}
+                onToggleComplete={onToggleComplete}
+                onToggleSubtask={onToggleSubtask}
+                onEditTask={onEditTask}
+                onDuplicateTask={onDuplicateTask}
+                onDeleteTask={onDeleteTask}
+              />
+            );
+          })}
+        </div>
       </div>
       <DragOverlay>
         {activeTask ? (
