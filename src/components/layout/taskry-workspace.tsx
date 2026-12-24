@@ -154,6 +154,9 @@ export function TaskryWorkspace() {
         onDuplicateTask={duplicateTask}
         onDeleteTask={deleteTask}
         onMoveTask={moveTaskToDateAndOrder}
+        onShiftWeek={(deltaDays) =>
+          setWeekAnchor((prev) => addDaysIso(prev, deltaDays))
+        }
       />
     );
   };
