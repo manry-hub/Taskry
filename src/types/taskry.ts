@@ -63,7 +63,10 @@ export interface Task {
   id: string;
   title: string;
   description: string;
+  /** Current scheduled column date on the board (updated by auto-move). */
   date: string | null;
+  /** Anchored original start date (preserved when auto-move rolls `date` forward). */
+  startDate?: string | null;
   endDate?: string | null;
   startTime: string | null;
   endTime: string | null;

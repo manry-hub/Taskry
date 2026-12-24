@@ -13,6 +13,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { sanitizeExternalUrl } from "@/lib/utils/settings-effects";
+import { formatShortIsoDate } from "@/lib/utils/task-activity";
 import type {
   RecurrenceFrequency,
   Subtask,
@@ -82,7 +83,7 @@ function TaskEditorDialogInner({
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description);
   const [previewMarkdown, setPreviewMarkdown] = useState(false);
-  const [date, setDate] = useState(task.date ?? "");
+  const [date, setDate] = useState(task.startDate ?? task.date ?? "");
   const [taskEndDate, setTaskEndDate] = useState(task.endDate ?? "");
   const [dateError, setDateError] = useState<string | null>(null);
   const [startTime, setStartTime] = useState(task.startTime ?? "");
@@ -162,7 +163,7 @@ function TaskEditorDialogInner({
     onSave(task.id, {
       title: trimmedTitle,
       description,
-      date: date || null,
+      startDate: date || null,
       endDate: normalizedEndDate,
       startTime: startTime || null,
       endTime: endTime || null,
@@ -242,6 +243,12 @@ function TaskEditorDialogInner({
         </div>
         {dateError ? (
           <p className="text-xs text-destructive">{dateError}</p>
+        ) : null}
+        {task.date && (task.startDate ?? task.date) !== task.date ? (
+          <p className="text-[11px] text-muted-foreground">
+            Currently on board: {formatShortIsoDate(task.date)}
+            {task.autoMoveToToday || task.endDate ? " (auto-moved)" : ""}
+          </p>
         ) : null}
       </div>
 

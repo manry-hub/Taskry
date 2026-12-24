@@ -97,7 +97,10 @@ export function TaskCard({
   const completedSubtasks = task.subtasks.filter((s) => s.completed).length;
   const accentColor = task.color ?? null;
   const safeLink = sanitizeExternalUrl(task.link);
-  const dateRangeLabel = formatTaskDateRange(task.date, task.endDate);
+  const dateRangeLabel = formatTaskDateRange(
+    task.startDate ?? task.date,
+    task.endDate,
+  );
   const formattedStart = formatTaskTime(task.startTime, timeFormat);
   const formattedEnd = formatTaskTime(task.endTime, timeFormat);
   const timeLabel =

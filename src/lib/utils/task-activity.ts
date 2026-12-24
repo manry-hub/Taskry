@@ -95,6 +95,18 @@ export function buildTaskUpdateActivities(
     );
   }
 
+  const prevStartDate = previous.startDate ?? null;
+  const nextStartDate = next.startDate ?? null;
+  if (
+    prevStartDate !== nextStartDate &&
+    !(prevStartDate === null && nextStartDate === previous.date)
+  ) {
+    push(
+      "updated",
+      `Updated start date: ${formatShortIsoDate(prevStartDate)} → ${formatShortIsoDate(nextStartDate)}`,
+    );
+  }
+
   const prevEndDate = previous.endDate ?? null;
   const nextEndDate = next.endDate ?? null;
   if (prevEndDate !== nextEndDate) {
