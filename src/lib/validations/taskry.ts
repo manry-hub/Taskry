@@ -110,6 +110,7 @@ export const noteSchema = z.object({
   id: z.string().min(1),
   title: z.string().max(300).default("Untitled Note"),
   content: z.string().max(50000).default(""),
+  folder: z.string().max(300).nullable().optional(),
   pinned: z.boolean().default(false),
   color: z.string().max(64).nullable().default(null),
   createdAt: z.string().min(1),
@@ -244,6 +245,7 @@ export const quickUpdateTaskSchema = z
 export const quickCreateNoteSchema = z.object({
   title: z.string().trim().max(300).optional(),
   content: z.string().max(50000).optional(),
+  folder: z.string().max(300).nullable().optional(),
   pinned: z.boolean().optional(),
   color: z.string().max(64).nullable().optional(),
 });
@@ -252,6 +254,7 @@ export const quickUpdateNoteSchema = z
   .object({
     title: z.string().trim().max(300).optional(),
     content: z.string().max(50000).optional(),
+    folder: z.string().max(300).nullable().optional(),
     pinned: z.boolean().optional(),
     color: z.string().max(64).nullable().optional(),
   })

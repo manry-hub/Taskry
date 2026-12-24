@@ -416,13 +416,14 @@ export function applyUpdateSettings(
 export function applyCreateNote(
   prev: TaskryDocument,
   id: string,
-  input: { title?: string; content?: string } | undefined,
+  input: { title?: string; content?: string; folder?: string | null } | undefined,
   nowIso: string,
 ): TaskryDocument {
   const nextNote: Note = {
     id,
     title: input?.title?.trim() || "Untitled Note",
     content: input?.content ?? "",
+    folder: input?.folder ?? null,
     pinned: false,
     color: null,
     createdAt: nowIso,

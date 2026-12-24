@@ -41,7 +41,7 @@ import type {
   TaskrySettings,
 } from "@/types/taskry";
 
-export type WorkspaceView = "week" | "notes" | "quiz" | "settings";
+export type WorkspaceView = "week" | "notes" | "canvas" | "quiz" | "settings";
 
 /**
  * Central state, IndexedDB persistence, debounced remote sync, and conflict
@@ -409,7 +409,7 @@ export function useTaskry() {
   }, [mutateDocument]);
 
   const createNote = useCallback(
-    (input?: { title?: string; content?: string }) => {
+    (input?: { title?: string; content?: string; folder?: string | null }) => {
       const id = createEntityId();
       mutateDocument((prev, nowIso) => applyCreateNote(prev, id, input, nowIso));
       return id;
