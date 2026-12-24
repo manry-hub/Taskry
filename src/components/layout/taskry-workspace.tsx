@@ -10,9 +10,11 @@ import {
   MessageSquareQuote,
   PanelLeftClose,
   PanelLeftOpen,
+  PenTool,
   Settings,
   X,
 } from "lucide-react";
+import { CanvasView } from "@/components/canvas/canvas-view";
 import { NotesView } from "@/components/notes/notes-view";
 import { HeaderCalendarPopover } from "@/components/planner/header-calendar-popover";
 import { HeaderSearchBox } from "@/components/planner/header-search-box";
@@ -54,7 +56,6 @@ export function TaskryWorkspace() {
     createNote,
     updateNote,
     deleteNote,
-    toggleNotePinned,
     saveQuizSession,
     deleteQuizSession,
     importDocument,
@@ -99,6 +100,7 @@ export function TaskryWorkspace() {
       ? [{ id: "week" as const, label: "My Week", icon: CalendarDays }]
       : []),
     { id: "notes", label: "Notes", icon: FileText },
+    { id: "canvas", label: "Canvas", icon: PenTool },
     { id: "quiz", label: "Quiz", icon: MessageSquareQuote },
     { id: "settings", label: "Settings", icon: Settings },
   ];
@@ -122,9 +124,12 @@ export function TaskryWorkspace() {
           onCreateNote={createNote}
           onUpdateNote={updateNote}
           onDeleteNote={deleteNote}
-          onTogglePinned={toggleNotePinned}
         />
       );
+    }
+
+    if (effectiveView === "canvas") {
+      return <CanvasView />;
     }
 
     if (effectiveView === "quiz") {
@@ -441,9 +446,6 @@ export function TaskryWorkspace() {
                 >
                   Overdue: {stats.overdue}
                 </button>
-                <span className="px-1 font-medium text-foreground">
-                  Week: {stats.weeklyCompletionPercent}%
-                </span>
               </div>
             </div>
           </div>
