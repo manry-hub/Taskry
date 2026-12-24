@@ -37,13 +37,44 @@ const CanvasEditor = dynamic(
   },
 );
 
+interface CanvasViewProps {
+  selectedCanvasId?: string | null;
+  onSelectCanvas?: (canvasId: string | null) => void;
+}
+
 /**
  * Multi-canvas whiteboard workspace with a docked Explorer pane matching NotesView
  * and a dynamically imported Excalidraw editor backed by PostgreSQL + IndexedDB cache.
  */
-export function CanvasView() {
+export function CanvasView({
+  selectedCanvasId: controlledCanvasId,
+  onSelectCanvas,
+}: CanvasViewProps = {}) {
   const [summaries, setSummaries] = useState<CanvasSummary[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(
+    null,
+  );
+  const selectedId =
+    onSelectCanvas !== undefined
+      ? (controlledCanvasId ?? null)
+      : internalSelectedId;
+  const setSelectedId = useCallback(
+    (next: string | null | ((prev: string | null) => string | null)) => {
+      if (typeof next === "function") {
+        setInternalSelectedId((prev) => {
+          const resolved = next(selectedId ?? prev);
+          if (resolved !== (selectedId ?? prev)) {
+            onSelectCanvas?.(resolved);
+          }
+          return resolved;
+        });
+      } else {
+        setInternalSelectedId(next);
+        onSelectCanvas?.(next);
+      }
+    },
+    [onSelectCanvas, selectedId],
+  );
   const [activeCanvas, setActiveCanvas] = useState<CanvasRecord | null>(null);
   const [loadingList, setLoadingList] = useState(true);
   const [loadingScene, setLoadingScene] = useState(false);
@@ -75,9 +106,9 @@ export function CanvasView() {
         const data = (await res.json()) as { canvases: CanvasSummary[] };
         if (cancelled) return;
         setSummaries(data.canvases);
-        setSelectedId((prev) =>
-          prev && data.canvases.some((c) => c.id === prev)
-            ? prev
+        setSelectedId(
+          selectedId && data.canvases.some((c) => c.id === selectedId)
+            ? selectedId
             : (data.canvases[0]?.id ?? null),
         );
       } catch {
@@ -90,6 +121,8 @@ export function CanvasView() {
     return () => {
       cancelled = true;
     };
+    // Initial hydration only runs once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Load selected canvas scene (IndexedDB cache first, then API).

@@ -9,7 +9,16 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+/**
+ * Shared App Router layout for authenticated workspace routes
+ * (`/`, `/notes`, `/canvas`, `/quiz`, `/settings`).
+ * Keeping TaskryWorkspace mounted here preserves sync state and Pomodoro timer across navigation.
+ */
+export default async function WorkspaceLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const authEnabled = isAppAuthEnabled();
   if (authEnabled) {
     const cookieStore = await cookies();
@@ -19,5 +28,10 @@ export default async function HomePage() {
     }
   }
 
-  return <TaskryWorkspace authEnabled={authEnabled} />;
+  return (
+    <>
+      <TaskryWorkspace authEnabled={authEnabled} />
+      {children}
+    </>
+  );
 }

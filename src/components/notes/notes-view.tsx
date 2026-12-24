@@ -45,6 +45,8 @@ import type { Note } from "@/types/taskry";
 
 interface NotesViewProps {
   notes: Note[];
+  selectedNoteId?: string | null;
+  onSelectNote?: (noteId: string | null) => void;
   onCreateNote: (input?: {
     title?: string;
     content?: string;
@@ -61,13 +63,26 @@ interface NotesViewProps {
  */
 export function NotesView({
   notes,
+  selectedNoteId: controlledNoteId,
+  onSelectNote,
   onCreateNote,
   onUpdateNote,
   onDeleteNote,
 }: NotesViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(
-    () => notes[0]?.id ?? null,
+  const [internalSelectedNoteId, setInternalSelectedNoteId] = useState<
+    string | null
+  >(() => notes[0]?.id ?? null);
+  const selectedNoteId =
+    onSelectNote !== undefined
+      ? (controlledNoteId ?? null)
+      : internalSelectedNoteId;
+  const setSelectedNoteId = useCallback(
+    (noteId: string | null) => {
+      setInternalSelectedNoteId(noteId);
+      onSelectNote?.(noteId);
+    },
+    [onSelectNote],
   );
   const [mobilePane, setMobilePane] = useState<"list" | "editor">("list");
   const [spellCheck, setSpellCheck] = useState(false);
@@ -332,7 +347,7 @@ export function NotesView({
         clearTrigger();
       }
     },
-    [notes, clearTrigger],
+    [notes, clearTrigger, setSelectedNoteId],
   );
 
   const handleJumpToHeading = useCallback((heading: MarkdownHeading) => {
