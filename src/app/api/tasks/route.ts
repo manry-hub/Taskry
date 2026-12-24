@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { checkAppAuth } from "@/lib/auth/session";
 import {
   handleDatabaseRouteError,
   NO_STORE_HEADERS,
@@ -31,7 +32,15 @@ function handleRouteError(error: unknown): NextResponse {
 }
 
 /** Reads the latest Taskry JSON document and optimistic concurrency version. */
-export async function GET(): Promise<NextResponse> {
+export async function GET(request?: Request): Promise<NextResponse> {
+  if (request) {
+    const unauthorized = checkAppAuth(request);
+    if (unauthorized) return unauthorized;
+  } else {
+    const unauthorized = checkAppAuth(new Request("http://localhost/api/tasks"));
+    if (unauthorized) return unauthorized;
+  }
+
   try {
     const payload = await readTaskryDocument();
     return NextResponse.json(payload, { status: 200, headers: NO_STORE_HEADERS });
@@ -40,14 +49,46 @@ export async function GET(): Promise<NextResponse> {
   }
 }
 
+const MAX_TASKS_PAYLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+
 /** Validates and commits an updated Taskry JSON document using version OCC. */
 export async function PUT(request: Request): Promise<NextResponse> {
+  const unauthorized = checkAppAuth(request);
+  if (unauthorized) return unauthorized;
+
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const declaredLength = Number.parseInt(contentLengthHeader, 10);
+    if (
+      Number.isFinite(declaredLength) &&
+      declaredLength > MAX_TASKS_PAYLOAD_BYTES
+    ) {
+      return NextResponse.json(
+        { error: "Task document payload exceeds the 5 MB limit." },
+        { status: 413, headers: NO_STORE_HEADERS },
+      );
+    }
+  }
+
   try {
-    const body: unknown = await request.json();
+    const rawText = await request.text();
+    if (Buffer.byteLength(rawText, "utf8") > MAX_TASKS_PAYLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "Task document payload exceeds the 5 MB limit." },
+        { status: 413, headers: NO_STORE_HEADERS },
+      );
+    }
+    const body: unknown = JSON.parse(rawText);
     const { document, sha } = putTasksRequestSchema.parse(body);
     const updated = await writeTaskryDocument(document, sha);
     return NextResponse.json(updated, { status: 200, headers: NO_STORE_HEADERS });
   } catch (error: unknown) {
+    if (error instanceof SyntaxError) {
+      return NextResponse.json(
+        { error: "Invalid JSON request body." },
+        { status: 400, headers: NO_STORE_HEADERS },
+      );
+    }
     return handleRouteError(error);
   }
 }

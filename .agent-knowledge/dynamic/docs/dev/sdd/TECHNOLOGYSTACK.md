@@ -1,28 +1,35 @@
 # Technology Stack — Taskry
 
-> **Status:** `PLANNING` — New Project Mode. No `package.json` or lockfile exists yet in the repository root. Technology selections below come from [PR-TI.md](file:///home/ughway/Debiancode/Myprojects/Taskry/PR-TI.md#L24-L42); exact package versions remain an **Open Question** until Next.js initialization (note: [`.reference/ui/orbit-template/package.json`](file:///home/ughway/Debiancode/Myprojects/Taskry/.reference/ui/orbit-template/package.json) uses Next.js 16.2.10 / React 19.2.4 / Tailwind v4 / Zod v4 as a separate UI reference, not yet adopted as Taskry's lockfile).
-> **Purpose:** Canonical list of planned technologies, versions, and their roles in the system.
+> **Status:** `IMPLEMENTED` — Updated 2026-12-25 from `package.json` and `pnpm-workspace.yaml`.
+> **Purpose:** Canonical list of technologies, declared versions, and their roles in Taskry.
 
 | Layer | Technology | Version | Role |
 | --- | --- | --- | --- |
-| Framework (Fullstack) | Next.js (App Router) | `TBD (compatible stable)` | SSR/app shell, protected `/api/*` Route Handlers (BFF), Vercel deployment target |
-| Language | TypeScript (strict mode) | `TBD (compatible stable)` | End-to-end static type safety across UI, sync engine, and API routes |
-| Styling | Tailwind CSS | `TBD (compatible stable)` | Utility-first responsive styling and light/dark theming |
-| UI Components | shadcn/ui + Lucide React | `TBD (compatible stable)` | Accessible UI primitives and minimalist iconography |
-| Drag & Drop | dnd-kit | `TBD (compatible stable)` | Accessible task reordering and cross-day drag-and-drop on weekly board |
-| Validation | Zod | `TBD (compatible stable)` | Runtime schema validation for JSON documents, API payloads, and manual JSON import |
-| Primary Storage | PostgreSQL (`pg`) | REST / SQL | Canonical `taskry_state` (`JSONB` + `version` OCC) persistence via `DATABASE_URL` |
-| Offline Cache & Queue | IndexedDB | Browser Standard API | Client-side offline task cache, last-known SHA store, and pending sync queue |
-| Package Manager | pnpm | `TBD (compatible stable)` | Deterministic dependency installation and workspace scripts |
-| PWA | Web App Manifest + `@serwist/next` (Serwist) | `TBD (compatible stable)` | Installable standalone app shell and static asset caching (excluding `/api/*`) |
-| Hosting / Runtime | Vercel | Managed Platform | Serverless execution of Next.js Route Handlers, static CDN, server-side env secrets |
+| Framework (Fullstack) | Next.js (App Router + Turbopack) | `^16.5.3` | SSR/workspace routes, `/api/*` Route Handlers (BFF), security headers |
+| UI Runtime | React / React DOM | `19.2.4` | Interactive client/server component rendering |
+| Language | TypeScript (strict mode) | `^5` | End-to-end static type safety |
+| Styling | Tailwind CSS + `class-variance-authority` + `tailwind-merge` + `clsx` | Tailwind `^4` | Utility-first styling, design tokens, light/dark theme (`next-themes`) |
+| UI Primitives | Radix UI (`radix-ui`) + Lucide React + Sonner | `^1.6.1` / `^1.23.0` / `^2.0.7` | Accessible dialogs/switches/sliders, icons, toast notifications |
+| Drag & Drop | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | `^6.3.1` / `^10.0.0` | Reordering and cross-week/day drag-and-drop |
+| Notes Editor | CodeMirror 6 (`@codemirror/*`) | `^6.44.4` (view) | Obsidian-style live-preview Markdown editor |
+| Markdown Preview | `react-markdown` + `remark-gfm` | `^10.1.0` / `^4.0.1` | Safe GFM rendering for task descriptions (no `rehypeRaw`) |
+| Canvas | `@excalidraw/excalidraw` | `^0.18.1` | Whiteboard/diagram canvases persisted in PostgreSQL |
+| Validation | Zod | `^4.4.3` | Runtime schema validation for documents, REST APIs, canvases, and login |
+| Primary Storage | PostgreSQL (`pg`) | `^8.23.1` | `taskry_state` (`JSONB` + `version` OCC) and `taskry_canvases` tables |
+| Offline Cache & Queue | Browser IndexedDB | Web Standard API | Local cache, last-known `sha`, and offline pending queue |
+| PWA / Service Worker | `serwist` + `@serwist/turbopack` + `esbuild` | `^9.6.0` / `^0.28.2` | Installable app manifest and static precaching |
+| Testing | Vitest + `@vitejs/plugin-react` | `^5.1.2` / `^4.3.4` | Unit & API route integration tests (`23` files, `107` tests) |
+| Linting | ESLint + `eslint-config-next` | `^9` / `^16.5.3` | Static lint checks |
+| Package Manager | pnpm | `v12.6.0` | Deterministic installs, lockfile, and transitive overrides |
+
+## Transitive Security Overrides (`pnpm-workspace.yaml`)
+
+- `lodash-es@4.17.21` → `>=4.18.1`
+- `nanoid@3.3.3` → `3.3.18`
+- `nanoid@4.0.2` → `>=5.1.16`
+- `semver@7.8.5` → `>=7.8.6`
 
 ## Non-Applicable / Excluded Layers
 
-- **Conventional Database:** Now uses **PostgreSQL** (`pg`) per `ADR-004` (replacing GitHub Contents API).
-- **Server-Side Cache / Queue (Redis, BullMQ):** Excluded by design; debouncing and offline queuing occur client-side with IndexedDB.
-
-## Open Questions
-
-1. **Exact package versions:** Will Taskry pin Next.js 16, React 19, Tailwind v4, and Zod v4 (matching `.reference/ui/orbit-template`) under `pnpm`?
-2. **Markdown & date libraries:** Which lightweight Markdown renderer (e.g., `react-markdown`) and timezone-safe date utility (e.g., `date-fns`) will be selected for task descriptions and Monday-to-Sunday week math?
+- **ORM:** Not used; parameterized SQL queries via `pg` Pool directly.
+- **Server-Side Cache / Queue (Redis, BullMQ):** Not used; offline sync runs client-side with IndexedDB.

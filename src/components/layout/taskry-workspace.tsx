@@ -1,18 +1,23 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   FileText,
+  LogOut,
   Menu,
   MessageSquareQuote,
   PanelLeftClose,
   PanelLeftOpen,
+  PenTool,
   Settings,
   X,
 } from "lucide-react";
+import { CanvasView } from "@/components/canvas/canvas-view";
 import { NotesView } from "@/components/notes/notes-view";
 import { HeaderCalendarPopover } from "@/components/planner/header-calendar-popover";
 import { HeaderSearchBox } from "@/components/planner/header-search-box";
@@ -36,8 +41,47 @@ import {
 } from "@/lib/utils/overview";
 import type { Task } from "@/types/taskry";
 
+const VIEW_HREFS: Record<WorkspaceView, string> = {
+  week: "/",
+  notes: "/notes",
+  canvas: "/canvas",
+  quiz: "/quiz",
+  settings: "/settings",
+};
+
+function getViewFromPathname(pathname: string | null): WorkspaceView {
+  if (!pathname) return "week";
+  if (pathname.startsWith("/notes")) return "notes";
+  if (pathname.startsWith("/canvas")) return "canvas";
+  if (pathname.startsWith("/quiz")) return "quiz";
+  if (pathname.startsWith("/settings")) return "settings";
+  return "week";
+}
+
+function getSelectedEntityId(
+  pathname: string | null,
+  prefix: string,
+): string | null {
+  if (!pathname || !pathname.startsWith(`${prefix}/`)) return null;
+  const rest = pathname.slice(prefix.length + 1).split("/")[0];
+  if (!rest) return null;
+  try {
+    return decodeURIComponent(rest);
+  } catch {
+    return rest;
+  }
+}
+
 /** Primary Taskry application shell with collapsible desktop sidebar, planner, and top-right Pomodoro. */
-export function TaskryWorkspace() {
+export function TaskryWorkspace({
+  authEnabled = false,
+}: {
+  authEnabled?: boolean;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const routeNoteId = getSelectedEntityId(pathname, "/notes");
+  const routeCanvasId = getSelectedEntityId(pathname, "/canvas");
   const {
     document,
     syncStatus,
@@ -54,13 +98,12 @@ export function TaskryWorkspace() {
     createNote,
     updateNote,
     deleteNote,
-    toggleNotePinned,
     saveQuizSession,
     deleteQuizSession,
     importDocument,
   } = useTaskry();
 
-  const [activeView, setActiveView] = useState<WorkspaceView>("week");
+  const activeView = getViewFromPathname(pathname);
   const [weekAnchor, setWeekAnchor] = useState<string>(() => getTodayIsoDate());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
@@ -99,6 +142,7 @@ export function TaskryWorkspace() {
       ? [{ id: "week" as const, label: "My Week", icon: CalendarDays }]
       : []),
     { id: "notes", label: "Notes", icon: FileText },
+    { id: "canvas", label: "Canvas", icon: PenTool },
     { id: "quiz", label: "Quiz", icon: MessageSquareQuote },
     { id: "settings", label: "Settings", icon: Settings },
   ];
@@ -119,10 +163,28 @@ export function TaskryWorkspace() {
       return (
         <NotesView
           notes={document.notes ?? []}
+          selectedNoteId={routeNoteId}
+          onSelectNote={(noteId) => {
+            router.push(
+              noteId ? `/notes/${encodeURIComponent(noteId)}` : "/notes",
+            );
+          }}
           onCreateNote={createNote}
           onUpdateNote={updateNote}
           onDeleteNote={deleteNote}
-          onTogglePinned={toggleNotePinned}
+        />
+      );
+    }
+
+    if (effectiveView === "canvas") {
+      return (
+        <CanvasView
+          selectedCanvasId={routeCanvasId}
+          onSelectCanvas={(canvasId) => {
+            router.push(
+              canvasId ? `/canvas/${encodeURIComponent(canvasId)}` : "/canvas",
+            );
+          }}
         />
       );
     }
@@ -215,12 +277,12 @@ export function TaskryWorkspace() {
               const Icon = item.icon;
               const active = effectiveView === item.id;
               return (
-                <button
+                <Link
                   key={item.id}
-                  type="button"
+                  href={VIEW_HREFS[item.id]}
                   title={sidebarCollapsed ? item.label : undefined}
                   aria-label={item.label}
-                  onClick={() => setActiveView(item.id)}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex w-full items-center rounded-md py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5",
@@ -231,7 +293,7 @@ export function TaskryWorkspace() {
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   {sidebarCollapsed ? null : <span className="truncate">{item.label}</span>}
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -239,11 +301,11 @@ export function TaskryWorkspace() {
 
         {settingsNavItem ? (
           <div className={cn("border-t border-sidebar-border pt-2", sidebarCollapsed && "w-full")}>
-            <button
-              type="button"
+            <Link
+              href={VIEW_HREFS.settings}
               title={sidebarCollapsed ? settingsNavItem.label : undefined}
               aria-label={settingsNavItem.label}
-              onClick={() => setActiveView("settings")}
+              aria-current={effectiveView === "settings" ? "page" : undefined}
               className={cn(
                 "flex w-full items-center rounded-md py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5",
@@ -256,7 +318,27 @@ export function TaskryWorkspace() {
               {sidebarCollapsed ? null : (
                 <span className="truncate">{settingsNavItem.label}</span>
               )}
-            </button>
+            </Link>
+            {authEnabled ? (
+              <button
+                type="button"
+                title="Sign out"
+                aria-label="Sign out"
+                onClick={async () => {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                  window.location.href = "/login";
+                }}
+                className={cn(
+                  "mt-1 flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent/60 hover:text-destructive",
+                  sidebarCollapsed && "justify-center px-0",
+                )}
+              >
+                <LogOut className="h-4 w-4 shrink-0" />
+                {sidebarCollapsed ? null : (
+                  <span className="truncate">Sign out</span>
+                )}
+              </button>
+            ) : null}
           </div>
         ) : null}
       </aside>
@@ -296,13 +378,11 @@ export function TaskryWorkspace() {
                   const Icon = item.icon;
                   const active = effectiveView === item.id;
                   return (
-                    <button
+                    <Link
                       key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveView(item.id);
-                        setMobileMenuOpen(false);
-                      }}
+                      href={VIEW_HREFS[item.id]}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMobileMenuOpen(false)}
                       className={cn(
                         "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors",
                         active
@@ -312,7 +392,7 @@ export function TaskryWorkspace() {
                     >
                       <Icon className="h-4 w-4 shrink-0" />
                       {item.label}
-                    </button>
+                    </Link>
                   );
                 })}
               </nav>
@@ -441,9 +521,6 @@ export function TaskryWorkspace() {
                 >
                   Overdue: {stats.overdue}
                 </button>
-                <span className="px-1 font-medium text-foreground">
-                  Week: {stats.weeklyCompletionPercent}%
-                </span>
               </div>
             </div>
           </div>

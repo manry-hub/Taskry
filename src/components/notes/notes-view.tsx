@@ -1,26 +1,35 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, Pin, PinOff, Plus, Search, Trash2 } from "lucide-react";
-import { MarkdownPreview } from "@/components/notes/markdown-preview";
+import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  FilePlus,
+  Folder,
+  ListTree,
+  SpellCheck,
+  Trash2,
+} from "lucide-react";
+import {
+  MarkdownLiveEditor,
+  type CaretCoords,
+  type MarkdownLiveEditorHandle,
+} from "@/components/notes/markdown-live-editor";
+import { NotesExplorerPane } from "@/components/notes/notes-explorer-pane";
 import { NotesSlashMenu } from "@/components/notes/notes-slash-menu";
 import { NotesTocPanel } from "@/components/notes/notes-toc-panel";
-import {
-  NotesToolbar,
-  type NotesViewMode,
-} from "@/components/notes/notes-toolbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  buildNoteFileTree,
+  collectFolderPaths,
+  isInFolderTree,
+  normalizeFolderPath,
+  renameFolderPath,
+} from "@/lib/notes/folder-tree";
 import { cn } from "@/lib/utils";
 import {
-  detectActiveTrigger,
   extractHeadings,
   filterSlashCommands,
-  indentLines,
-  insertBlockTemplate,
-  toggleInlineWrap,
-  toggleLinePrefix,
   type ActiveTrigger,
   type MarkdownHeading,
   type SlashCommandItem,
@@ -29,56 +38,80 @@ import type { Note } from "@/types/taskry";
 
 interface NotesViewProps {
   notes: Note[];
-  onCreateNote: (input?: { title?: string; content?: string }) => string;
+  selectedNoteId?: string | null;
+  onSelectNote?: (noteId: string | null) => void;
+  onCreateNote: (input?: {
+    title?: string;
+    content?: string;
+    folder?: string | null;
+  }) => string;
   onUpdateNote: (noteId: string, patch: Partial<Note>) => void;
   onDeleteNote: (noteId: string) => void;
-  onTogglePinned: (noteId: string) => void;
 }
 
 /**
- * Rich Markdown Notes workspace with formatting toolbar, slash menu, wiki links,
- * GitHub callouts, collapsible toggles, Table of Contents, and Write/Split/Preview modes.
+ * Obsidian-style Markdown Notes workspace with a docked hierarchical File Explorer pane,
+ * unified Live Preview editor, slash command menu, clickable wiki links, and Outline (TOC).
  */
 export function NotesView({
   notes,
+  selectedNoteId: controlledNoteId,
+  onSelectNote,
   onCreateNote,
   onUpdateNote,
   onDeleteNote,
-  onTogglePinned,
 }: NotesViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(
-    () => notes[0]?.id ?? null,
+  const [internalSelectedNoteId, setInternalSelectedNoteId] = useState<
+    string | null
+  >(() => notes[0]?.id ?? null);
+  const selectedNoteId =
+    onSelectNote !== undefined
+      ? (controlledNoteId ?? null)
+      : internalSelectedNoteId;
+  const setSelectedNoteId = useCallback(
+    (noteId: string | null) => {
+      setInternalSelectedNoteId(noteId);
+      onSelectNote?.(noteId);
+    },
+    [onSelectNote],
   );
-  const [viewMode, setViewMode] = useState<NotesViewMode>(() =>
-    typeof window !== "undefined" && window.innerWidth < 768
-      ? "write"
-      : "split",
-  );
+
   const [mobilePane, setMobilePane] = useState<"list" | "editor">("list");
   const [spellCheck, setSpellCheck] = useState(false);
-  const [tocOpen, setTocOpen] = useState(false);
+  const [tocOpen, setTocOpen] = useState(true);
   const [trigger, setTrigger] = useState<ActiveTrigger | null>(null);
+  const [menuCoords, setMenuCoords] = useState<CaretCoords | null>(null);
   const [menuIndex, setMenuIndex] = useState(0);
+  const [extraFolders, setExtraFolders] = useState<string[]>([]);
+  const [collapsedFolders, setCollapsedFolders] = useState<Set<string>>(
+    () => new Set(),
+  );
 
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const editorRef = useRef<MarkdownLiveEditorHandle | null>(null);
 
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matching = q
+    return q
       ? notes.filter(
           (note) =>
             note.title.toLowerCase().includes(q) ||
-            note.content.toLowerCase().includes(q),
+            note.content.toLowerCase().includes(q) ||
+            (note.folder ?? "").toLowerCase().includes(q),
         )
       : notes;
-
-    return [...matching].sort((a, b) => {
-      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-      return b.updatedAt.localeCompare(a.updatedAt);
-    });
   }, [notes, searchQuery]);
+
+  const allFolderPaths = useMemo(
+    () => collectFolderPaths(notes, extraFolders),
+    [notes, extraFolders],
+  );
+
+  const fileTree = useMemo(
+    () =>
+      buildNoteFileTree(filteredNotes, searchQuery.trim() ? [] : extraFolders),
+    [filteredNotes, extraFolders, searchQuery],
+  );
 
   const activeNote =
     filteredNotes.find((n) => n.id === selectedNoteId) ??
@@ -106,321 +139,239 @@ export function NotesView({
       .map((n) => ({ id: n.id, title: n.title || "Untitled Note" }));
   }, [trigger, notes, activeNote]);
 
-  // Ctrl/Cmd + Shift + M toggles between split and preview/write
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        event.shiftKey &&
-        event.key.toLowerCase() === "m"
-      ) {
-        event.preventDefault();
-        setViewMode((prev) =>
-          prev === "write" ? "split" : prev === "split" ? "preview" : "write",
-        );
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+  const clearTrigger = useCallback(() => {
+    setTrigger(null);
+    setMenuCoords(null);
+    setMenuIndex(0);
   }, []);
 
-  const handleCreate = () => {
-    const newId = onCreateNote({ title: "Untitled Note", content: "" });
+  const expandFolder = useCallback((path: string) => {
+    setCollapsedFolders((prev) => {
+      if (!prev.has(path)) return prev;
+      const next = new Set(prev);
+      next.delete(path);
+      return next;
+    });
+  }, []);
+
+  const toggleFolder = useCallback((path: string) => {
+    setCollapsedFolders((prev) => {
+      const next = new Set(prev);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
+  }, []);
+
+  const handleCreateNote = (folder: string | null = null) => {
+    const normFolder = normalizeFolderPath(folder);
+    const newId = onCreateNote({
+      title: "Untitled Note",
+      content: "",
+      folder: normFolder,
+    });
+    if (normFolder) expandFolder(normFolder);
     setSelectedNoteId(newId);
     setMobilePane("editor");
-    setTrigger(null);
+    clearTrigger();
   };
 
-  const applyTextareaEdit = useCallback(
-    (nextValue: string, nextStart: number, nextEnd: number = nextStart) => {
-      if (!activeNote) return;
-      onUpdateNote(activeNote.id, { content: nextValue });
-      requestAnimationFrame(() => {
-        const el = textareaRef.current;
-        if (!el) return;
-        el.focus();
-        el.setSelectionRange(nextStart, nextEnd);
-      });
-    },
-    [activeNote, onUpdateNote],
-  );
+  const handleCreateFolder = (path: string) => {
+    setExtraFolders((prev) => (prev.includes(path) ? prev : [...prev, path]));
+    expandFolder(path);
+  };
 
-  const handleWrapSelection = useCallback(
-    (prefix: string, suffix: string = prefix, placeholder = "text") => {
-      const el = textareaRef.current;
-      if (!activeNote || !el) return;
-      const result = toggleInlineWrap(
-        activeNote.content,
-        el.selectionStart,
-        el.selectionEnd,
-        prefix,
-        suffix,
-        placeholder,
-      );
-      applyTextareaEdit(result.value, result.selectionStart, result.selectionEnd);
-    },
-    [activeNote, applyTextareaEdit],
-  );
+  const handleRenameFolder = (oldPath: string, nextPath: string) => {
+    for (const note of notes) {
+      if (isInFolderTree(note.folder, oldPath)) {
+        onUpdateNote(note.id, {
+          folder: renameFolderPath(note.folder, oldPath, nextPath),
+        });
+      }
+    }
+    setExtraFolders((prev) =>
+      prev.map((f) => renameFolderPath(f, oldPath, nextPath) ?? f),
+    );
+    expandFolder(nextPath);
+  };
 
-  const handleToggleLinePrefix = useCallback(
-    (prefix: string) => {
-      const el = textareaRef.current;
-      if (!activeNote || !el) return;
-      const result = toggleLinePrefix(
-        activeNote.content,
-        el.selectionStart,
-        el.selectionEnd,
-        prefix,
-      );
-      applyTextareaEdit(result.value, result.selectionStart, result.selectionEnd);
-    },
-    [activeNote, applyTextareaEdit],
-  );
+  const handleRemoveFolder = (folderPath: string) => {
+    for (const note of notes) {
+      if (isInFolderTree(note.folder, folderPath)) {
+        onUpdateNote(note.id, { folder: null });
+      }
+    }
+    setExtraFolders((prev) =>
+      prev.filter((f) => !isInFolderTree(f, folderPath)),
+    );
+  };
 
-  const handleInsertBlock = useCallback(
-    (template: string, cursorOffset = 0) => {
-      const el = textareaRef.current;
-      if (!activeNote || !el) return;
-      const result = insertBlockTemplate(
-        activeNote.content,
-        el.selectionStart,
-        el.selectionEnd,
-        template,
-        cursorOffset,
-      );
-      applyTextareaEdit(result.value, result.selectionStart, result.selectionEnd);
-      setTrigger(null);
-    },
-    [activeNote, applyTextareaEdit],
-  );
+  const handleMoveNoteToFolder = (
+    noteId: string,
+    targetFolder: string | null,
+  ) => {
+    const norm = normalizeFolderPath(targetFolder);
+    onUpdateNote(noteId, { folder: norm });
+    if (norm) expandFolder(norm);
+  };
 
   const handleSelectSlash = useCallback(
     (item: SlashCommandItem) => {
-      if (!activeNote || !trigger) return;
-      const next =
-        activeNote.content.slice(0, trigger.start) +
-        item.insert +
-        activeNote.content.slice(trigger.end);
-      const caret =
-        trigger.start + item.insert.length + (item.cursorOffset ?? 0);
-      applyTextareaEdit(next, caret);
-      setTrigger(null);
-      setMenuIndex(0);
+      if (!trigger) return;
+      editorRef.current?.replaceRange(
+        trigger.start,
+        trigger.end,
+        item.insert,
+        item.cursorOffset ?? 0,
+      );
+      clearTrigger();
     },
-    [activeNote, trigger, applyTextareaEdit],
+    [trigger, clearTrigger],
   );
 
   const handleSelectWiki = useCallback(
     (title: string) => {
-      if (!activeNote || !trigger) return;
-      const insertion = `[[${title}]]`;
-      const next =
-        activeNote.content.slice(0, trigger.start) +
-        insertion +
-        activeNote.content.slice(trigger.end);
-      applyTextareaEdit(next, trigger.start + insertion.length);
-      setTrigger(null);
-      setMenuIndex(0);
+      if (!trigger) return;
+      editorRef.current?.replaceRange(
+        trigger.start,
+        trigger.end,
+        `[[${title}]]`,
+      );
+      clearTrigger();
     },
-    [activeNote, trigger, applyTextareaEdit],
+    [trigger, clearTrigger],
   );
 
-  const handleEditorChange = (value: string, cursorPos: number) => {
-    if (!activeNote) return;
-    onUpdateNote(activeNote.id, { content: value });
-    const detected = detectActiveTrigger(value, cursorPos);
-    setTrigger(detected);
-    setMenuIndex(0);
-  };
+  const handleTriggerChange = useCallback(
+    (nextTrigger: ActiveTrigger | null, coords: CaretCoords | null) => {
+      setTrigger(nextTrigger);
+      setMenuCoords(coords);
+      if (!nextTrigger) setMenuIndex(0);
+    },
+    [],
+  );
 
-  const handleEditorKeyDown = (
-    event: React.KeyboardEvent<HTMLTextAreaElement>,
-  ) => {
-    if (trigger) {
+  const handleMenuKeyDown = useCallback(
+    (event: KeyboardEvent): boolean => {
+      if (!trigger) return false;
       const itemsLength =
         trigger.type === "slash" ? slashItems.length : wikiItems.length;
 
       if (event.key === "Escape") {
-        event.preventDefault();
-        setTrigger(null);
-        return;
+        clearTrigger();
+        return true;
       }
-
-      if (itemsLength > 0 && event.key === "ArrowDown") {
-        event.preventDefault();
+      if (itemsLength === 0) return false;
+      if (event.key === "ArrowDown") {
         setMenuIndex((prev) => (prev + 1) % itemsLength);
-        return;
+        return true;
       }
-
-      if (itemsLength > 0 && event.key === "ArrowUp") {
-        event.preventDefault();
+      if (event.key === "ArrowUp") {
         setMenuIndex((prev) => (prev - 1 + itemsLength) % itemsLength);
-        return;
+        return true;
       }
-
-      if (itemsLength > 0 && (event.key === "Enter" || event.key === "Tab")) {
-        event.preventDefault();
+      if (event.key === "Enter" || event.key === "Tab") {
         const safeIdx = Math.min(menuIndex, itemsLength - 1);
-        if (trigger.type === "slash") {
-          handleSelectSlash(slashItems[safeIdx]);
-        } else {
-          handleSelectWiki(wikiItems[safeIdx].title);
-        }
-        return;
+        if (trigger.type === "slash") handleSelectSlash(slashItems[safeIdx]);
+        else handleSelectWiki(wikiItems[safeIdx].title);
+        return true;
       }
-    }
+      return false;
+    },
+    [
+      trigger,
+      slashItems,
+      wikiItems,
+      menuIndex,
+      clearTrigger,
+      handleSelectSlash,
+      handleSelectWiki,
+    ],
+  );
 
-    if (event.key === "Tab" && activeNote) {
-      event.preventDefault();
-      const el = event.currentTarget;
-      const result = indentLines(
-        activeNote.content,
-        el.selectionStart,
-        el.selectionEnd,
-        event.shiftKey,
+  const handleOpenNoteByTitle = useCallback(
+    (title: string) => {
+      const target = notes.find(
+        (n) =>
+          (n.title || "Untitled Note").trim().toLowerCase() ===
+          title.trim().toLowerCase(),
       );
-      applyTextareaEdit(result.value, result.selectionStart, result.selectionEnd);
-    }
-  };
+      if (target) {
+        setSelectedNoteId(target.id);
+        setMobilePane("editor");
+        clearTrigger();
+      }
+    },
+    [notes, clearTrigger, setSelectedNoteId],
+  );
 
-  const handleOpenNoteByTitle = (title: string) => {
-    const target = notes.find(
-      (n) => (n.title || "Untitled Note").trim().toLowerCase() === title.trim().toLowerCase(),
-    );
-    if (target) {
-      setSelectedNoteId(target.id);
-      setTrigger(null);
-    }
-  };
-
-  const handleJumpToHeading = (heading: MarkdownHeading) => {
-    if (viewMode === "write") {
-      const el = textareaRef.current;
-      if (!el || !activeNote) return;
-      const lines = activeNote.content.split(/\r?\n/);
-      const offset = lines
-        .slice(0, heading.line)
-        .reduce((acc, line) => acc + line.length + 1, 0);
-      el.focus();
-      el.setSelectionRange(offset, offset);
-      return;
-    }
-
-    const container = previewContainerRef.current;
-    if (!container) return;
-    const target = container.querySelector<HTMLElement>(
-      `[id="${CSS.escape(heading.id)}"]`,
-    );
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const handleJumpToHeading = useCallback((heading: MarkdownHeading) => {
+    editorRef.current?.jumpToLine(heading.line);
+  }, []);
 
   const wordCount = activeNote
     ? activeNote.content.trim().split(/\s+/).filter(Boolean).length
     : 0;
 
   return (
-    <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
-      {/* Notes List & Search */}
-      <aside
-        className={cn(
-          "flex-col gap-3 rounded-lg border border-border bg-card p-3 lg:flex",
-          mobilePane === "editor" ? "hidden" : "flex",
-        )}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">Notes ({notes.length})</h2>
-          <Button type="button" size="sm" onClick={handleCreate}>
-            <Plus className="h-3.5 w-3.5" />
-            New Note
-          </Button>
-        </div>
+    <div className="flex min-h-[calc(100vh-7.5rem)] w-full overflow-hidden rounded-lg border border-border bg-card">
+      <NotesExplorerPane
+        totalCount={notes.length}
+        searchQuery={searchQuery}
+        fileTree={fileTree}
+        activeNoteId={activeNote?.id ?? null}
+        activeNoteFolder={activeNote?.folder ?? null}
+        hiddenOnMobile={mobilePane === "editor"}
+        collapsedFolders={collapsedFolders}
+        onSearchChange={setSearchQuery}
+        onSelectNote={(noteId) => {
+          setSelectedNoteId(noteId);
+          setMobilePane("editor");
+          clearTrigger();
+        }}
+        onCreateNote={handleCreateNote}
+        onCreateFolder={handleCreateFolder}
+        onToggleFolder={toggleFolder}
+        onRenameFolder={handleRenameFolder}
+        onRemoveFolder={handleRemoveFolder}
+        onMoveNoteToFolder={handleMoveNoteToFolder}
+      />
 
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search notes..."
-            aria-label="Search notes"
-            className="h-8 pl-8 text-xs"
-          />
-        </div>
-
-        <div className="max-h-[60vh] space-y-1.5 overflow-y-auto">
-          {filteredNotes.length === 0 ? (
-            <p className="py-6 text-center text-xs text-muted-foreground">
-              {notes.length === 0
-                ? "No notes yet. Create one!"
-                : "No notes match your search."}
-            </p>
-          ) : (
-            filteredNotes.map((note) => {
-              const isSelected = activeNote?.id === note.id;
-              return (
-                <button
-                  key={note.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedNoteId(note.id);
-                    setMobilePane("editor");
-                    setTrigger(null);
-                  }}
-                  className={cn(
-                    "flex w-full flex-col gap-1 rounded-md border px-2.5 py-2 text-left transition-colors",
-                    isSelected
-                      ? "border-primary/50 bg-accent text-accent-foreground"
-                      : "border-transparent hover:bg-accent/50",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="truncate text-sm font-medium">
-                      {note.title || "Untitled Note"}
-                    </span>
-                    {note.pinned ? (
-                      <Pin className="h-3 w-3 shrink-0 text-primary" />
-                    ) : null}
-                  </div>
-                  <p className="line-clamp-2 text-xs text-muted-foreground">
-                    {note.content.trim() || "Empty note"}
-                  </p>
-                </button>
-              );
-            })
-          )}
-        </div>
-      </aside>
-
-      {/* Rich Markdown Editor Pane */}
       <section
         className={cn(
-          "min-h-[calc(100vh-8rem)] flex-col rounded-lg border border-border bg-card p-3 sm:p-4 lg:flex",
+          "min-w-0 flex-1 flex-col lg:flex",
           mobilePane === "list" ? "hidden" : "flex",
         )}
       >
         {!activeNote ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <p className="text-sm text-muted-foreground">
-              Select a note or create a new Markdown note.
+              Select a file from the explorer or create a new note.
             </p>
-            <Button type="button" onClick={handleCreate}>
-              <Plus className="h-4 w-4" />
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => handleCreateNote(null)}
+            >
+              <FilePlus className="h-4 w-4" />
               Create First Note
             </Button>
           </div>
         ) : (
-          <div className="flex flex-1 flex-col gap-3">
-            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+          <div className="flex flex-1 flex-col">
+            <div className="flex h-10 items-center justify-between gap-2 border-b border-border px-2.5 sm:px-4">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                aria-label="Back to notes list"
+                aria-label="Back to file explorer"
                 onClick={() => setMobilePane("list")}
-                className="h-8 shrink-0 px-1.5 lg:hidden"
+                className="h-7 shrink-0 px-1.5 lg:hidden"
               >
                 <ChevronLeft className="h-4 w-4" />
-                <span className="text-xs">Notes</span>
+                <span className="text-xs">Files</span>
               </Button>
+
               <Input
                 value={activeNote.title}
                 onChange={(e) =>
@@ -428,22 +379,66 @@ export function NotesView({
                 }
                 placeholder="Note title..."
                 aria-label="Note title"
-                className="h-9 min-w-0 flex-1 border-transparent bg-transparent px-1 text-base font-semibold shadow-none focus-visible:border-input"
+                className="h-8 min-w-0 flex-1 border-transparent bg-transparent px-1 text-sm font-semibold shadow-none focus-visible:border-input sm:text-[15px]"
               />
 
               <div className="flex items-center gap-1">
+                {allFolderPaths.length > 0 ? (
+                  <label
+                    className="hidden items-center gap-1 rounded-sm border border-border/70 bg-muted/30 px-1.5 py-0.5 text-[11px] text-muted-foreground sm:flex"
+                    title="Move note to folder"
+                  >
+                    <Folder className="h-3 w-3 shrink-0" />
+                    <select
+                      aria-label="Note folder"
+                      value={normalizeFolderPath(activeNote.folder) ?? ""}
+                      onChange={(e) =>
+                        handleMoveNoteToFolder(
+                          activeNote.id,
+                          e.target.value || null,
+                        )
+                      }
+                      className="max-w-[120px] cursor-pointer bg-transparent text-[11px] text-foreground focus:outline-none"
+                    >
+                      <option value="">Root</option>
+                      {allFolderPaths.map((path) => (
+                        <option key={path} value={path}>
+                          {path}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+
                 <Button
                   type="button"
-                  variant={activeNote.pinned ? "secondary" : "ghost"}
-                  size="icon"
-                  aria-label={activeNote.pinned ? "Unpin note" : "Pin note"}
-                  onClick={() => onTogglePinned(activeNote.id)}
+                  variant={tocOpen ? "secondary" : "ghost"}
+                  size="sm"
+                  title={`Toggle Table of Contents (${headings.length})`}
+                  aria-label="Toggle Table of Contents"
+                  aria-pressed={tocOpen}
+                  onClick={() => setTocOpen((prev) => !prev)}
+                  className="h-7 gap-1 px-2 text-xs"
                 >
-                  {activeNote.pinned ? (
-                    <PinOff className="h-4 w-4" />
-                  ) : (
-                    <Pin className="h-4 w-4" />
-                  )}
+                  <ListTree className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">TOC</span>
+                  {headings.length > 0 ? (
+                    <span className="tabular-nums text-[10px] opacity-70">
+                      {headings.length}
+                    </span>
+                  ) : null}
+                </Button>
+                <Button
+                  type="button"
+                  variant={spellCheck ? "secondary" : "ghost"}
+                  size="icon"
+                  title={spellCheck ? "Disable spell check" : "Enable spell check"}
+                  aria-label="Toggle spell check"
+                  aria-pressed={spellCheck}
+                  onClick={() => setSpellCheck((prev) => !prev)}
+                  className="h-7 w-7"
+                >
+                  <SpellCheck className="h-3.5 w-3.5" />
                 </Button>
                 <Button
                   type="button"
@@ -457,29 +452,14 @@ export function NotesView({
                       setMobilePane("list");
                     }
                   }}
+                  className="h-7 w-7"
                 >
-                  <Trash2 className="h-4 w-4 text-destructive" />
+                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
                 </Button>
               </div>
             </div>
 
-            <NotesToolbar
-              viewMode={viewMode}
-              spellCheck={spellCheck}
-              tocOpen={tocOpen}
-              headingCount={headings.length}
-              onViewModeChange={(mode) => {
-                setViewMode(mode);
-                if (mode === "preview") setTrigger(null);
-              }}
-              onToggleSpellCheck={() => setSpellCheck((prev) => !prev)}
-              onToggleToc={() => setTocOpen((prev) => !prev)}
-              onWrapSelection={handleWrapSelection}
-              onToggleLinePrefix={handleToggleLinePrefix}
-              onInsertBlock={handleInsertBlock}
-            />
-
-            <div className="flex flex-1 flex-col gap-3 md:flex-row">
+            <div className="flex min-h-0 flex-1 flex-col md:flex-row">
               {tocOpen ? (
                 <NotesTocPanel
                   headings={headings}
@@ -487,61 +467,35 @@ export function NotesView({
                 />
               ) : null}
 
-              <div
-                className={cn(
-                  "grid flex-1 gap-4",
-                  viewMode === "split"
-                    ? "grid-cols-1 md:grid-cols-2"
-                    : "grid-cols-1",
-                )}
-              >
-                {viewMode !== "preview" ? (
-                  <div className="relative flex min-h-[440px] flex-1 flex-col">
-                    <Textarea
-                      ref={textareaRef}
-                      spellCheck={spellCheck}
-                      value={activeNote.content}
-                      onChange={(e) =>
-                        handleEditorChange(
-                          e.target.value,
-                          e.target.selectionStart,
-                        )
-                      }
-                      onKeyDown={handleEditorKeyDown}
-                      onBlur={() => setTrigger(null)}
-                      placeholder="Write in Markdown... Type / for commands or [[ to link a note."
-                      aria-label="Note Markdown content"
-                      className="min-h-[440px] flex-1 resize-none font-sans text-sm leading-[1.65]"
-                    />
-                    {trigger ? (
-                      <NotesSlashMenu
-                        mode={trigger.type}
-                        slashItems={slashItems}
-                        wikiItems={wikiItems}
-                        selectedIndex={menuIndex}
-                        onSelectSlash={handleSelectSlash}
-                        onSelectWiki={handleSelectWiki}
-                        onHoverIndex={setMenuIndex}
-                      />
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {viewMode !== "write" ? (
-                  <div
-                    ref={previewContainerRef}
-                    className="min-h-[440px] overflow-y-auto rounded-md border border-border bg-muted/20 p-4"
-                  >
-                    <MarkdownPreview
-                      content={activeNote.content}
-                      onOpenNoteTitle={handleOpenNoteByTitle}
-                    />
-                  </div>
+              <div className="relative flex min-h-[440px] min-w-0 flex-1 flex-col px-3 py-2 sm:px-5 sm:py-3">
+                <MarkdownLiveEditor
+                  key={activeNote.id}
+                  ref={editorRef}
+                  value={activeNote.content}
+                  spellCheck={spellCheck}
+                  onChange={(nextContent) =>
+                    onUpdateNote(activeNote.id, { content: nextContent })
+                  }
+                  onTriggerChange={handleTriggerChange}
+                  onMenuKeyDown={handleMenuKeyDown}
+                  onOpenNoteTitle={handleOpenNoteByTitle}
+                />
+                {trigger ? (
+                  <NotesSlashMenu
+                    mode={trigger.type}
+                    slashItems={slashItems}
+                    wikiItems={wikiItems}
+                    selectedIndex={menuIndex}
+                    position={menuCoords}
+                    onSelectSlash={handleSelectSlash}
+                    onSelectWiki={handleSelectWiki}
+                    onHoverIndex={setMenuIndex}
+                  />
                 ) : null}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-1.5 text-[11px] text-muted-foreground sm:px-4">
               <span>
                 {wordCount} words · Type <code>/</code> for blocks ·{" "}
                 <code>[[</code> for note links

@@ -7,3 +7,5 @@
 - When completing a task, implementing a feature, or making a substantial adjustment, promptly document and update the numbered task report located in `.agent-knowledge/dynamic/reports/tasks/`—following the [`TASKS-TEMPLATE.md`](http://TASKS-TEMPLATE.md) template—as an integral part of the definition of done.
 
 - When dispatching an Orca testing/verification worker via `worker-start`, always run it in CLI/terminal mode (never structured chat mode)—verify `"mode":"terminal"` in the `worker-start` receipt, or create a CLI terminal first (`orca terminal create`) and pass `--terminal <handle>`.
+
+- When running a security audit or using a router skill (such as `owasp-secure-agent-playbook`), never stop at the top-level router `SKILL.md`—always open the selected sub-procedure `upstream/plugins/<plugin>/skills/<skill-name>/SKILL.md` and its referenced `plays/` checklist before inspecting code, and declare the exact procedures executed (and any skipped/unavailable tools) in the audit report.
