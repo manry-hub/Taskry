@@ -82,8 +82,8 @@ export function PomodoroTimer({
   };
 
   return (
-    <div ref={containerRef} className="fixed right-4 bottom-4 z-40">
-      <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs shadow-lg">
+    <div ref={containerRef} className="relative z-40 shrink-0">
+      <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1 text-xs shadow-xs">
         <Timer
           className={cn(
             "h-3.5 w-3.5 shrink-0",
@@ -144,7 +144,7 @@ export function PomodoroTimer({
         <div
           role="dialog"
           aria-label="Pomodoro settings"
-          className="absolute right-0 bottom-full z-50 mb-2 w-64 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg"
+          className="absolute top-full right-0 z-50 mt-2 w-64 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg"
         >
           <div className="mb-3 flex items-center gap-1 rounded-md border border-border bg-muted/40 p-0.5">
             <button
