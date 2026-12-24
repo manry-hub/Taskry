@@ -9,6 +9,7 @@ interface NotesSlashMenuProps {
   slashItems: SlashCommandItem[];
   wikiItems: Array<{ id: string; title: string }>;
   selectedIndex: number;
+  position?: { top: number; left: number } | null;
   onSelectSlash: (item: SlashCommandItem) => void;
   onSelectWiki: (title: string) => void;
   onHoverIndex: (index: number) => void;
@@ -20,6 +21,7 @@ export function NotesSlashMenu({
   slashItems,
   wikiItems,
   selectedIndex,
+  position,
   onSelectSlash,
   onSelectWiki,
   onHoverIndex,
@@ -31,7 +33,15 @@ export function NotesSlashMenu({
     <div
       role="listbox"
       aria-label={mode === "slash" ? "Slash commands" : "Link to note"}
-      className="absolute bottom-3 left-3 z-30 max-h-60 w-64 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+      style={
+        position
+          ? { top: `${position.top}px`, left: `${position.left}px` }
+          : undefined
+      }
+      className={cn(
+        "absolute z-30 max-h-60 w-64 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg",
+        !position && "bottom-3 left-3",
+      )}
     >
       <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
         {mode === "slash" ? "Insert block" : "Link to note"}

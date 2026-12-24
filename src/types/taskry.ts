@@ -125,6 +125,7 @@ export interface Note {
   id: string;
   title: string;
   content: string;
+  folder?: string | null;
   pinned: boolean;
   color: string | null;
   createdAt: string;

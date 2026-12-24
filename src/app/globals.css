@@ -382,3 +382,367 @@
 .taskry-wikilink:hover {
   text-decoration-style: solid;
 }
+
+/* Obsidian-style CodeMirror 6 Live Preview Editor */
+.taskry-cm-editor {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.taskry-cm-editor .cm-editor {
+  flex: 1;
+  min-height: 440px;
+  background: transparent;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  outline: none;
+}
+
+.taskry-cm-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.taskry-cm-editor .cm-scroller {
+  overflow: auto;
+  font-family: inherit;
+}
+
+.taskry-cm-editor .cm-content {
+  padding: 0.35rem 0.25rem 3rem;
+  caret-color: var(--foreground);
+}
+
+.taskry-cm-editor .cm-line {
+  padding: 0.05rem 0.1rem;
+}
+
+.taskry-cm-editor .cm-placeholder {
+  color: var(--muted-foreground);
+}
+
+.taskry-cm-editor .cm-editor > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.taskry-cm-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.taskry-cm-editor .cm-editor ::selection {
+  background-color: color-mix(in oklch, var(--primary) 16%, transparent);
+}
+
+.dark .taskry-cm-editor .cm-editor > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.dark .taskry-cm-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.dark .taskry-cm-editor .cm-editor ::selection {
+  background-color: color-mix(in oklch, #60a5fa 24%, transparent);
+}
+
+.taskry-cm-editor .cm-cursor {
+  border-left-color: var(--foreground);
+}
+
+/* Headings */
+.taskry-cm-editor .cm-md-heading {
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.taskry-cm-editor .cm-md-h1 {
+  font-size: 1.6rem;
+  padding-top: 0.65rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.25rem;
+}
+
+.taskry-cm-editor .cm-md-h2 {
+  font-size: 1.3rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.15rem;
+}
+
+.taskry-cm-editor .cm-md-h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  padding-top: 0.4rem;
+}
+
+.taskry-cm-editor .cm-md-h4,
+.taskry-cm-editor .cm-md-h5,
+.taskry-cm-editor .cm-md-h6 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Inline marks */
+.taskry-cm-editor .cm-md-strong {
+  font-weight: 700;
+}
+
+.taskry-cm-editor .cm-md-em {
+  font-style: italic;
+}
+
+.taskry-cm-editor .cm-md-strike {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+.taskry-cm-editor .cm-md-code {
+  border-radius: 0.25rem;
+  background-color: var(--muted);
+  padding: 0.08rem 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84em;
+}
+
+.taskry-cm-editor .cm-md-syntax-muted {
+  color: var(--muted-foreground);
+  opacity: 0.55;
+  font-size: 0.85em;
+}
+
+/* Lists & checkboxes */
+.taskry-cm-editor .cm-md-bullet {
+  display: inline-block;
+  width: 1.1rem;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-weight: 700;
+}
+
+.taskry-cm-editor .cm-md-checkbox {
+  margin-right: 0.45rem;
+  vertical-align: middle;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.taskry-cm-editor .cm-md-task-done {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+
+/* Links */
+.taskry-cm-editor .cm-md-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.taskry-cm-editor .cm-md-wikilink {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Horizontal rule */
+.taskry-cm-editor .cm-md-hr {
+  display: inline-block;
+  width: 100%;
+  height: 1px;
+  vertical-align: middle;
+  background-color: var(--border);
+  margin: 0.6rem 0;
+}
+
+/* Fenced code blocks */
+.taskry-cm-editor .cm-md-codeblock {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  background-color: var(--muted);
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.taskry-cm-editor .cm-md-codeblock-start {
+  border-top: 1px solid var(--border);
+  border-top-left-radius: 0.45rem;
+  border-top-right-radius: 0.45rem;
+  padding-top: 0.4rem;
+}
+
+.taskry-cm-editor .cm-md-codeblock-end {
+  border-bottom: 1px solid var(--border);
+  border-bottom-left-radius: 0.45rem;
+  border-bottom-right-radius: 0.45rem;
+  padding-bottom: 0.4rem;
+}
+
+/* Blockquotes & GitHub Callouts */
+.taskry-cm-editor .cm-md-blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.taskry-cm-editor .cm-md-callout {
+  border-left: 3px solid var(--border);
+  padding-left: 0.85rem;
+  padding-right: 0.6rem;
+}
+
+.taskry-cm-editor .cm-md-callout-head {
+  padding-top: 0.35rem;
+  border-top-right-radius: 0.35rem;
+}
+
+.taskry-cm-editor .cm-md-callout-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: transparent;
+}
+
+.taskry-cm-editor .cm-md-callout-badge-rest {
+  font-weight: 500;
+  text-transform: none;
+  color: var(--foreground);
+}
+
+.taskry-cm-editor .cm-md-callout-note {
+  border-left-color: #3b82f6;
+  background-color: color-mix(in oklch, #3b82f6 8%, transparent);
+}
+.taskry-cm-editor .cm-md-callout-badge.cm-md-callout-note {
+  color: #2563eb;
+  background: transparent;
+}
+.dark .taskry-cm-editor .cm-md-callout-badge.cm-md-callout-note {
+  color: #60a5fa;
+}
+
+.taskry-cm-editor .cm-md-callout-tip {
+  border-left-color: #10b981;
+  background-color: color-mix(in oklch, #10b981 8%, transparent);
+}
+.taskry-cm-editor .cm-md-callout-badge.cm-md-callout-tip {
+  color: #059669;
+  background: transparent;
+}
+.dark .taskry-cm-editor .cm-md-callout-badge.cm-md-callout-tip {
+  color: #34d399;
+}
+
+.taskry-cm-editor .cm-md-callout-important {
+  border-left-color: #8b5cf6;
+  background-color: color-mix(in oklch, #8b5cf6 8%, transparent);
+}
+.taskry-cm-editor .cm-md-callout-badge.cm-md-callout-important {
+  color: #7c3aed;
+  background: transparent;
+}
+.dark .taskry-cm-editor .cm-md-callout-badge.cm-md-callout-important {
+  color: #a78bfa;
+}
+
+.taskry-cm-editor .cm-md-callout-warning {
+  border-left-color: #f59e0b;
+  background-color: color-mix(in oklch, #f59e0b 10%, transparent);
+}
+.taskry-cm-editor .cm-md-callout-badge.cm-md-callout-warning {
+  color: #b45309;
+  background: transparent;
+}
+.dark .taskry-cm-editor .cm-md-callout-badge.cm-md-callout-warning {
+  color: #fbbf24;
+}
+
+.taskry-cm-editor .cm-md-callout-caution {
+  border-left-color: var(--destructive);
+  background-color: color-mix(in oklch, var(--destructive) 8%, transparent);
+}
+.taskry-cm-editor .cm-md-callout-badge.cm-md-callout-caution {
+  color: var(--destructive);
+  background: transparent;
+}
+
+/* Table block widget */
+.taskry-cm-editor .cm-md-table-widget {
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  cursor: text;
+}
+
+.taskry-cm-editor .cm-md-table-widget table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.taskry-cm-editor .cm-md-table-widget th,
+.taskry-cm-editor .cm-md-table-widget td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.65rem;
+  text-align: left;
+}
+
+.taskry-cm-editor .cm-md-table-widget th {
+  background-color: var(--muted);
+  font-weight: 600;
+}
+
+/* Collapsible toggle block widget */
+.taskry-cm-editor .cm-md-toggle-widget {
+  margin: 0.5rem 0;
+}
+
+.taskry-cm-editor .cm-md-toggle-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.taskry-cm-editor .cm-md-toggle-edit {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  cursor: pointer;
+}
+
+.taskry-cm-editor .cm-md-toggle-edit:hover {
+  color: var(--foreground);
+  background-color: var(--accent);
+}
+
+.taskry-cm-editor .cm-md-toggle-body {
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+}
+
+/* Subtle thin scrollbars for File Explorer and Outline panes */
+.taskry-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--muted-foreground) 30%, transparent) transparent;
+}
+
+.taskry-thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.taskry-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.taskry-thin-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+}
+
+.taskry-thin-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklch, var(--muted-foreground) 50%, transparent);
+}
