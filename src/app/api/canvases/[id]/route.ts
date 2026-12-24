@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { checkAppAuth } from "@/lib/auth/session";
 import {
   NO_STORE_HEADERS,
   handleDatabaseRouteError,
@@ -18,7 +19,10 @@ interface RouteContext {
 }
 
 /** Fetches a single canvas including its Excalidraw scene payload. */
-export async function GET(_request: Request, context: RouteContext) {
+export async function GET(request: Request, context: RouteContext) {
+  const unauthorized = checkAppAuth(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { id } = await context.params;
     const canvas = await getCanvasById(id);
@@ -36,6 +40,9 @@ export async function GET(_request: Request, context: RouteContext) {
 
 /** Updates a canvas title and/or Excalidraw scene with size-limit protection. */
 export async function PUT(request: Request, context: RouteContext) {
+  const unauthorized = checkAppAuth(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { id } = await context.params;
     const raw = await request.json();
@@ -78,7 +85,10 @@ export async function PUT(request: Request, context: RouteContext) {
 }
 
 /** Deletes a canvas by ID. */
-export async function DELETE(_request: Request, context: RouteContext) {
+export async function DELETE(request: Request, context: RouteContext) {
+  const unauthorized = checkAppAuth(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { id } = await context.params;
     await deleteCanvasById(id);

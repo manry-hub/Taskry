@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { checkAppAuth } from "@/lib/auth/session";
 import {
   NO_STORE_HEADERS,
   handleDatabaseRouteError,
@@ -12,7 +13,10 @@ import {
 import { createCanvasSchema } from "@/lib/validations/canvas";
 
 /** Lists all canvas summaries ordered by most recently updated. */
-export async function GET() {
+export async function GET(request: Request) {
+  const unauthorized = checkAppAuth(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const canvases = await listCanvases();
     return NextResponse.json({ canvases }, { headers: NO_STORE_HEADERS });
@@ -23,6 +27,9 @@ export async function GET() {
 
 /** Creates a new Excalidraw canvas row. */
 export async function POST(request: Request) {
+  const unauthorized = checkAppAuth(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const raw = await request.json();
     const parsed = createCanvasSchema.parse(raw);
