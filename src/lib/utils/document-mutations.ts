@@ -48,6 +48,7 @@ export function applyCreateTask(
     title: trimmed,
     description: "",
     date: targetDate,
+    startDate: targetDate,
     startTime: null,
     endTime: null,
     priority: input.priority ?? "none",
@@ -93,7 +94,12 @@ export function applyUpdateTask(
         ? null
         : (task.recurringGroupId ?? createEntityId());
 
-    const candidateDate = patch.date !== undefined ? patch.date : task.date;
+    const prevStartDate = task.startDate ?? task.date;
+    const nextStartDate =
+      patch.startDate !== undefined ? patch.startDate : prevStartDate;
+    const startDateExplicitlyChanged =
+      patch.startDate !== undefined && patch.startDate !== prevStartDate;
+
     const candidateEndDate =
       patch.endDate !== undefined ? patch.endDate : (task.endDate ?? null);
     const hasEndDate = Boolean(candidateEndDate);
@@ -102,19 +108,26 @@ export function applyUpdateTask(
       : (patch.autoMoveToToday ?? task.autoMoveToToday ?? false);
     const wasAutoMoveEnabled = Boolean(task.autoMoveToToday || task.endDate);
     const todayIso = getTodayIsoDate();
-    let nextDate = candidateDate;
-    if (
+    let nextDate =
+      patch.date !== undefined
+        ? patch.date
+        : startDateExplicitlyChanged
+          ? nextStartDate
+          : task.date;
+    const shouldCheckRollover =
       nextAutoMoveToToday &&
-      !wasAutoMoveEnabled &&
+      (!wasAutoMoveEnabled || hasEndDate || startDateExplicitlyChanged);
+    if (
+      shouldCheckRollover &&
       !(patch.completed ?? task.completed) &&
-      candidateDate &&
-      candidateDate < todayIso
+      nextDate &&
+      nextDate < todayIso
     ) {
       const targetDate =
         candidateEndDate && todayIso > candidateEndDate
           ? candidateEndDate
           : todayIso;
-      if (targetDate > candidateDate) {
+      if (targetDate > nextDate) {
         nextDate = targetDate;
       }
     }
@@ -122,6 +135,7 @@ export function applyUpdateTask(
       ...task,
       ...patch,
       date: nextDate,
+      startDate: nextStartDate,
       endDate: candidateEndDate,
       autoMoveToToday: nextAutoMoveToToday,
       recurringRule: nextRecurringRule,
@@ -176,6 +190,7 @@ export function applyDuplicateTask(
     ...source,
     id: createEntityId(),
     title: `${source.title} (Copy)`,
+    startDate: source.startDate ?? source.date,
     completed: false,
     position: prev.tasks.length,
     subtasks: source.subtasks.map((s) => ({
@@ -318,6 +333,7 @@ export function applyMoveTaskToDateAndOrder(
 
   const updatedMoving: Task = {
     ...moving,
+    startDate: moving.startDate ?? moving.date,
     date: targetDate,
     endDate: nextEndDate,
     activityLog: moveEntry

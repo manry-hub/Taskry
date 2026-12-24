@@ -97,7 +97,11 @@ export function TaskCard({
   const completedSubtasks = task.subtasks.filter((s) => s.completed).length;
   const accentColor = task.color ?? null;
   const safeLink = sanitizeExternalUrl(task.link);
-  const dateRangeLabel = formatTaskDateRange(task.date, task.endDate);
+  const notePreview = task.description.trim();
+  const dateRangeLabel = formatTaskDateRange(
+    task.startDate ?? task.date,
+    task.endDate,
+  );
   const formattedStart = formatTaskTime(task.startTime, timeFormat);
   const formattedEnd = formatTaskTime(task.endTime, timeFormat);
   const timeLabel =
@@ -166,6 +170,17 @@ export function TaskCard({
             {task.title}
           </button>
         </div>
+
+        {notePreview ? (
+          <p
+            className={cn(
+              "line-clamp-3 pl-6 text-xs leading-relaxed break-words whitespace-pre-wrap text-muted-foreground",
+              task.completed && "line-through",
+            )}
+          >
+            {notePreview}
+          </p>
+        ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-1.5 pl-6">
           <div className="flex flex-wrap items-center gap-1.5">

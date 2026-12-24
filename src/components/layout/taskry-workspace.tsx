@@ -8,6 +8,8 @@ import {
   FileText,
   Menu,
   MessageSquareQuote,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   X,
 } from "lucide-react";
@@ -34,7 +36,7 @@ import {
 } from "@/lib/utils/overview";
 import type { Task } from "@/types/taskry";
 
-/** Primary Taskry application shell with header navigation, planner, and floating Pomodoro. */
+/** Primary Taskry application shell with collapsible desktop sidebar, planner, and top-right Pomodoro. */
 export function TaskryWorkspace() {
   const {
     document,
@@ -61,6 +63,7 @@ export function TaskryWorkspace() {
   const [activeView, setActiveView] = useState<WorkspaceView>("week");
   const [weekAnchor, setWeekAnchor] = useState<string>(() => getTodayIsoDate());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -151,12 +154,113 @@ export function TaskryWorkspace() {
         onDuplicateTask={duplicateTask}
         onDeleteTask={deleteTask}
         onMoveTask={moveTaskToDateAndOrder}
+        onShiftWeek={(deltaDays) =>
+          setWeekAnchor((prev) => addDaysIso(prev, deltaDays))
+        }
       />
     );
   };
 
+  const primaryNavItems = navItems.filter((item) => item.id !== "settings");
+  const settingsNavItem = navItems.find((item) => item.id === "settings");
+  const activeViewLabel =
+    navItems.find((item) => item.id === effectiveView)?.label ?? "Taskry";
+
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
+    <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
+      {/* Desktop collapsible sidebar */}
+      <aside
+        aria-label="Sidebar navigation"
+        className={cn(
+          "hidden h-full shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar py-3 text-sidebar-foreground transition-[width] duration-200 md:flex",
+          sidebarCollapsed ? "w-14 items-center px-2" : "w-56 px-3",
+        )}
+      >
+        <div className={cn("space-y-5", sidebarCollapsed && "flex w-full flex-col items-center")}>
+          <div
+            className={cn(
+              "flex items-center",
+              sidebarCollapsed ? "flex-col gap-2" : "justify-between px-1.5 pt-0.5",
+            )}
+          >
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
+                T
+              </span>
+              {sidebarCollapsed ? null : (
+                <span className="text-base font-semibold tracking-tight">
+                  Taskry
+                </span>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              onClick={() => setSidebarCollapsed((prev) => !prev)}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+
+          <nav aria-label="Primary" className={cn("space-y-1", sidebarCollapsed && "w-full")}>
+            {primaryNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = effectiveView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  title={sidebarCollapsed ? item.label : undefined}
+                  aria-label={item.label}
+                  onClick={() => setActiveView(item.id)}
+                  className={cn(
+                    "flex w-full items-center rounded-md py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5",
+                    active
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {sidebarCollapsed ? null : <span className="truncate">{item.label}</span>}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {settingsNavItem ? (
+          <div className={cn("border-t border-sidebar-border pt-2", sidebarCollapsed && "w-full")}>
+            <button
+              type="button"
+              title={sidebarCollapsed ? settingsNavItem.label : undefined}
+              aria-label={settingsNavItem.label}
+              onClick={() => setActiveView("settings")}
+              className={cn(
+                "flex w-full items-center rounded-md py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-2.5",
+                effectiveView === "settings"
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+              )}
+            >
+              <Settings className="h-4 w-4 shrink-0" />
+              {sidebarCollapsed ? null : (
+                <span className="truncate">{settingsNavItem.label}</span>
+              )}
+            </button>
+          </div>
+        ) : null}
+      </aside>
+
       {/* Mobile drawer sidebar */}
       {mobileMenuOpen ? (
         <div
@@ -217,50 +321,38 @@ export function TaskryWorkspace() {
         </div>
       ) : null}
 
-      <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-background/95 backdrop-blur-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label="Open navigation"
-              onClick={() => setMobileMenuOpen(true)}
-            >
-              <Menu className="h-4 w-4" />
-            </Button>
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
-              T
-            </span>
-            <span className="text-base font-semibold tracking-tight">
-              Taskry
-            </span>
-          </div>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-background/95 backdrop-blur-xs">
+          <div className="flex items-center justify-between gap-2 px-4 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                aria-label="Open navigation"
+                onClick={() => setMobileMenuOpen(true)}
+              >
+                <Menu className="h-4 w-4" />
+              </Button>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground md:hidden">
+                T
+              </span>
+              <span className="truncate text-base font-semibold tracking-tight md:hidden">
+                Taskry
+              </span>
+              <h1 className="hidden truncate text-sm font-semibold tracking-tight text-foreground md:block">
+                {activeViewLabel}
+              </h1>
+            </div>
 
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = effectiveView === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveView(item.id)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+            <PomodoroTimer
+              focusMinutes={document.settings.pomodoroFocusMinutes}
+              breakMinutes={document.settings.pomodoroBreakMinutes}
+              playMusic={document.settings.pomodoroPlayMusic}
+              onUpdateDurations={updateSettings}
+            />
+          </div>
 
         {effectiveView === "week" ? (
           <div className="border-t border-border/60 px-4 pt-2.5 pb-3 text-xs md:py-2">
@@ -387,13 +479,7 @@ export function TaskryWorkspace() {
           onDeleteSeries={deleteRecurringSeries}
         />
       </div>
-
-      <PomodoroTimer
-        focusMinutes={document.settings.pomodoroFocusMinutes}
-        breakMinutes={document.settings.pomodoroBreakMinutes}
-        playMusic={document.settings.pomodoroPlayMusic}
-        onUpdateDurations={updateSettings}
-      />
+      </div>
 
       <TaskEditorDialog
         task={editingTask}

@@ -37,6 +37,7 @@ export function rollOverOldTasks(
         );
         return {
           ...task,
+          startDate: task.startDate ?? task.date,
           date: targetDate,
           activityLog: appendTaskActivity(task.activityLog, [entry]),
           updatedAt: nowIso,
