@@ -43,22 +43,12 @@ function buildPoolConfig(connectionString: string) {
     return { connectionString, max: 5 };
   }
 
-  // Strip sslmode from URL so pg-connection-string does not override rejectUnauthorized: false
-  try {
-    const parsed = new URL(connectionString);
-    parsed.searchParams.delete("sslmode");
-    return {
-      connectionString: parsed.toString(),
-      max: 5,
-      ssl: { rejectUnauthorized: false },
-    };
-  } catch {
-    return {
-      connectionString,
-      max: 5,
-      ssl: { rejectUnauthorized: false },
-    };
-  }
+  const ca = process.env.DATABASE_SSL_CA?.trim();
+  return {
+    connectionString,
+    max: 5,
+    ssl: ca ? { rejectUnauthorized: true, ca } : { rejectUnauthorized: true },
+  };
 }
 
 /** Returns a serverless-safe singleton PostgreSQL connection pool. */

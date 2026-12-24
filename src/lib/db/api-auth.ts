@@ -1,10 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isOpenAccessAllowed } from "@/lib/auth/session";
 import { NO_STORE_HEADERS } from "@/lib/db/api-errors";
 
 /**
  * Verifies an optional Bearer token against the provided expected secret.
- * When expectedSecret is empty/unset, access is allowed (open-app default).
+ * Outside production (or when TASKRY_ALLOW_OPEN_ACCESS=true), unset secret allows open access.
+ * In production, an unset secret fails closed unless explicitly opted into open access.
  */
 export function isOptionalBearerAuthorized(
   request: Request,
@@ -12,7 +14,7 @@ export function isOptionalBearerAuthorized(
 ): boolean {
   const secret = expectedSecret?.trim();
   if (!secret) {
-    return true;
+    return isOpenAccessAllowed();
   }
 
   const authHeader = request.headers.get("authorization") ?? "";

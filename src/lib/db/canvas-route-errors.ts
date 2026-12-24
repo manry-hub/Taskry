@@ -4,7 +4,11 @@ import {
   NO_STORE_HEADERS,
   handleDatabaseRouteError,
 } from "@/lib/db/api-errors";
-import { CanvasNotFoundError, CanvasTooLargeError } from "@/lib/db/canvas";
+import {
+  CanvasConflictError,
+  CanvasNotFoundError,
+  CanvasTooLargeError,
+} from "@/lib/db/canvas";
 
 /** Shared error mapper for `/api/canvases` and `/api/canvases/[id]` route handlers. */
 export function handleCanvasRouteError(error: unknown): NextResponse {
@@ -39,6 +43,13 @@ export function handleCanvasRouteError(error: unknown): NextResponse {
     return NextResponse.json(
       { error: "Canvas not found." },
       { status: 404, headers: NO_STORE_HEADERS },
+    );
+  }
+
+  if (error instanceof CanvasConflictError) {
+    return NextResponse.json(
+      { error: "Canvas with this ID already exists." },
+      { status: 409, headers: NO_STORE_HEADERS },
     );
   }
 

@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isOptionalBearerAuthorized } from "@/lib/db/api-auth";
 import {
   handleDatabaseRouteError,
   NO_STORE_HEADERS,
@@ -9,24 +9,7 @@ import { checkDatabaseHealth } from "@/lib/db/postgres";
 function isAuthorized(request: Request): boolean {
   const expectedSecret =
     process.env.KEEPALIVE_SECRET?.trim() || process.env.CRON_SECRET?.trim();
-
-  if (!expectedSecret) {
-    return true;
-  }
-
-  const authHeader = request.headers.get("authorization") ?? "";
-  if (!authHeader.startsWith("Bearer ")) {
-    return false;
-  }
-
-  const provided = Buffer.from(authHeader.slice("Bearer ".length).trim());
-  const expected = Buffer.from(expectedSecret);
-
-  if (provided.length !== expected.length) {
-    return false;
-  }
-
-  return timingSafeEqual(provided, expected);
+  return isOptionalBearerAuthorized(request, expectedSecret);
 }
 
 /** Lightweight read-only health check that exercises PostgreSQL without modifying task state. */

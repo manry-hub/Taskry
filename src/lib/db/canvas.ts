@@ -36,6 +36,13 @@ export class CanvasNotFoundError extends Error {
   }
 }
 
+export class CanvasConflictError extends Error {
+  constructor(message = "Canvas with this ID already exists.") {
+    super(message);
+    this.name = "CanvasConflictError";
+  }
+}
+
 async function ensureCanvasSchema(pool: Pool): Promise<void> {
   if (globalForCanvasPg.taskryCanvasSchemaInitialized) return;
 
@@ -162,6 +169,14 @@ export async function createCanvas(input: {
       error instanceof CanvasTooLargeError
     ) {
       throw error;
+    }
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { code?: unknown }).code === "23505"
+    ) {
+      throw new CanvasConflictError();
     }
     throw new DatabaseStorageError();
   }

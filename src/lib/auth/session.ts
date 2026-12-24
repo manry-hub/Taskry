@@ -3,16 +3,30 @@ import { NextResponse } from "next/server";
 import { NO_STORE_HEADERS } from "@/lib/db/api-errors";
 
 export const SESSION_COOKIE_NAME = "taskry_session";
-export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
+const UNSAFE_HTTP_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/** Returns true only outside production or when open access is explicitly opted in. */
+export function isOpenAccessAllowed(): boolean {
+  return (
+    process.env.NODE_ENV !== "production" ||
+    process.env.TASKRY_ALLOW_OPEN_ACCESS === "true"
+  );
+}
 
 function getConfiguredPassword(): string | null {
   const value = process.env.TASKRY_APP_PASSWORD?.trim();
   return value && value.length > 0 ? value : null;
 }
 
-/** Returns true when single-user password authentication is enabled via env. */
+/**
+ * Returns true when single-user password authentication is enabled via env,
+ * or in production when open access is not explicitly enabled (fail-closed).
+ */
 export function isAppAuthEnabled(): boolean {
-  return getConfiguredPassword() !== null;
+  if (getConfiguredPassword() !== null) return true;
+  return !isOpenAccessAllowed();
 }
 
 function getSigningKey(
@@ -25,7 +39,25 @@ function getSigningKey(
     ""
   ).trim();
   if (rawSecret.length > 0) {
+    if (
+      explicitSecret === undefined &&
+      process.env.NODE_ENV === "production" &&
+      rawSecret.length < 32
+    ) {
+      throw new Error(
+        "TASKRY_SESSION_SECRET must be at least 32 characters in production.",
+      );
+    }
     return createHash("sha256").update(rawSecret).digest();
+  }
+  if (
+    explicitSecret === undefined &&
+    passwordFallback === undefined &&
+    process.env.NODE_ENV === "production"
+  ) {
+    throw new Error(
+      "TASKRY_SESSION_SECRET must be configured in production when auth is enabled.",
+    );
   }
   const fallback = (
     passwordFallback ??
@@ -123,7 +155,11 @@ export function readCookieFromHeader(
     if (eqIdx === -1) continue;
     const key = part.slice(0, eqIdx).trim();
     if (key === name) {
-      return decodeURIComponent(part.slice(eqIdx + 1).trim());
+      try {
+        return decodeURIComponent(part.slice(eqIdx + 1).trim());
+      } catch {
+        return null;
+      }
     }
   }
   return null;
@@ -139,11 +175,36 @@ export function isRequestAuthenticated(request: Request): boolean {
   return verifySessionToken(token);
 }
 
+/** Checks Origin header against the request Host for unsafe HTTP methods (CSRF guard). */
+export function isSameOriginRequest(request: Request): boolean {
+  if (!UNSAFE_HTTP_METHODS.has(request.method.toUpperCase())) {
+    return true;
+  }
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const requestHost = (
+      request.headers.get("host") ?? new URL(request.url).host
+    ).toLowerCase();
+    return originHost === requestHost;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Guards app API routes (`/api/tasks`, `/api/canvases*`).
- * Returns a 401 NextResponse when auth is enabled and the session cookie is missing/invalid.
+ * Returns 403 on cross-origin mutations, or 401 when auth is enabled and the session cookie is missing/invalid.
  */
 export function checkAppAuth(request: Request): NextResponse | null {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json(
+      { error: "Forbidden: cross-origin request rejected." },
+      { status: 403, headers: NO_STORE_HEADERS },
+    );
+  }
   if (isRequestAuthenticated(request)) {
     return null;
   }
