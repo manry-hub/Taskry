@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  LogOut,
   Menu,
   MessageSquareQuote,
   PanelLeftClose,
@@ -39,7 +40,11 @@ import {
 import type { Task } from "@/types/taskry";
 
 /** Primary Taskry application shell with collapsible desktop sidebar, planner, and top-right Pomodoro. */
-export function TaskryWorkspace() {
+export function TaskryWorkspace({
+  authEnabled = false,
+}: {
+  authEnabled?: boolean;
+}) {
   const {
     document,
     syncStatus,
@@ -262,6 +267,26 @@ export function TaskryWorkspace() {
                 <span className="truncate">{settingsNavItem.label}</span>
               )}
             </button>
+            {authEnabled ? (
+              <button
+                type="button"
+                title="Sign out"
+                aria-label="Sign out"
+                onClick={async () => {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                  window.location.href = "/login";
+                }}
+                className={cn(
+                  "mt-1 flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent/60 hover:text-destructive",
+                  sidebarCollapsed && "justify-center px-0",
+                )}
+              >
+                <LogOut className="h-4 w-4 shrink-0" />
+                {sidebarCollapsed ? null : (
+                  <span className="truncate">Sign out</span>
+                )}
+              </button>
+            ) : null}
           </div>
         ) : null}
       </aside>

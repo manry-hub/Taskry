@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { checkAppAuth } from "@/lib/auth/session";
 import {
   handleDatabaseRouteError,
   NO_STORE_HEADERS,
@@ -31,7 +32,15 @@ function handleRouteError(error: unknown): NextResponse {
 }
 
 /** Reads the latest Taskry JSON document and optimistic concurrency version. */
-export async function GET(): Promise<NextResponse> {
+export async function GET(request?: Request): Promise<NextResponse> {
+  if (request) {
+    const unauthorized = checkAppAuth(request);
+    if (unauthorized) return unauthorized;
+  } else {
+    const unauthorized = checkAppAuth(new Request("http://localhost/api/tasks"));
+    if (unauthorized) return unauthorized;
+  }
+
   try {
     const payload = await readTaskryDocument();
     return NextResponse.json(payload, { status: 200, headers: NO_STORE_HEADERS });
@@ -42,6 +51,9 @@ export async function GET(): Promise<NextResponse> {
 
 /** Validates and commits an updated Taskry JSON document using version OCC. */
 export async function PUT(request: Request): Promise<NextResponse> {
+  const unauthorized = checkAppAuth(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const body: unknown = await request.json();
     const { document, sha } = putTasksRequestSchema.parse(body);
