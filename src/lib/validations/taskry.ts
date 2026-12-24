@@ -31,6 +31,26 @@ export const subtaskSchema = z.object({
   updatedAt: z.string().min(1),
 });
 
+export const taskActivityActionSchema = z.enum([
+  "created",
+  "updated",
+  "completed",
+  "reopened",
+  "moved",
+  "auto_moved",
+  "subtask_added",
+  "subtask_completed",
+  "subtask_reopened",
+  "subtask_deleted",
+]);
+
+export const taskActivityEntrySchema = z.object({
+  id: z.string().min(1),
+  action: taskActivityActionSchema,
+  message: z.string().min(1).max(300),
+  at: z.string().min(1),
+});
+
 export const taskSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1).max(500),
@@ -49,6 +69,7 @@ export const taskSchema = z.object({
   autoMoveToToday: z.boolean().default(false),
   link: z.string().max(2048).nullable().default(null),
   position: z.number(),
+  activityLog: z.array(taskActivityEntrySchema).max(50).optional(),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
 });

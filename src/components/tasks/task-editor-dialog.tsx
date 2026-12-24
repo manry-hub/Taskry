@@ -4,6 +4,7 @@ import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link2, X } from "lucide-react";
+import { TaskActivityLog } from "@/components/tasks/task-activity-log";
 import { TaskRecurrenceFields } from "@/components/tasks/task-recurrence-fields";
 import { TaskSubtasksEditor } from "@/components/tasks/task-subtasks-editor";
 import { TimePickerField } from "@/components/tasks/time-picker-field";
@@ -400,6 +401,8 @@ function TaskEditorDialogInner({
             <Button type="submit">Save Changes</Button>
           </div>
         </div>
+
+        <TaskActivityLog task={task} timeFormat={timeFormat} />
       </form>
   );
 
