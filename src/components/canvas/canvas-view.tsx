@@ -89,6 +89,46 @@ export function CanvasView({
       : summaries;
   }, [summaries, searchQuery]);
 
+  // Helper to fetch the latest canvas list from PostgreSQL.
+  const refreshSummaries = useCallback(async () => {
+    try {
+      const res = await fetch("/api/canvases", { cache: "no-store" });
+      if (!res.ok) return null;
+      const data = (await res.json()) as { canvases: CanvasSummary[] };
+      setSummaries(data.canvases);
+      return data.canvases;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  // Helper to fetch the latest single canvas scene from PostgreSQL.
+  const refreshActiveCanvas = useCallback(async (id: string) => {
+    try {
+      const res = await fetch(`/api/canvases/${encodeURIComponent(id)}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        if (res.status === 404) {
+          return "not_found" as const;
+        }
+        return "error" as const;
+      }
+      const data = (await res.json()) as { canvas: CanvasRecord };
+      setActiveCanvas((prev) => {
+        if (prev && prev.id === data.canvas.id && prev.updatedAt > data.canvas.updatedAt) {
+          return prev;
+        }
+        return data.canvas;
+      });
+      setTitleDraft(data.canvas.title);
+      await saveCachedCanvas(data.canvas);
+      return "ok" as const;
+    } catch {
+      return "error" as const;
+    }
+  }, []);
+
   // Initial list load: hydrate from IndexedDB first, then refresh from PostgreSQL API.
   useEffect(() => {
     let cancelled = false;
@@ -101,7 +141,7 @@ export function CanvasView({
       }
 
       try {
-        const res = await fetch("/api/canvases");
+        const res = await fetch("/api/canvases", { cache: "no-store" });
         if (!res.ok) throw new Error("Failed to load canvases");
         const data = (await res.json()) as { canvases: CanvasSummary[] };
         if (cancelled) return;
@@ -140,9 +180,11 @@ export function CanvasView({
       }
 
       try {
-        const res = await fetch(`/api/canvases/${encodeURIComponent(selectedId)}`);
+        const res = await fetch(`/api/canvases/${encodeURIComponent(selectedId)}`, {
+          cache: "no-store",
+        });
         if (!res.ok) {
-          if (res.status === 404 && !cached) {
+          if (res.status === 404 && !cached && !cancelled) {
             setActiveCanvas(null);
             setTitleDraft("");
           }
@@ -164,6 +206,25 @@ export function CanvasView({
       cancelled = true;
     };
   }, [selectedId]);
+
+  // Refetch summaries and active canvas when returning to the tab or coming back online.
+  useEffect(() => {
+    const handleSync = () => {
+      if (document.hidden) return;
+      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      void refreshSummaries();
+      if (selectedId) {
+        void refreshActiveCanvas(selectedId);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleSync);
+    window.addEventListener("online", handleSync);
+    return () => {
+      document.removeEventListener("visibilitychange", handleSync);
+      window.removeEventListener("online", handleSync);
+    };
+  }, [refreshActiveCanvas, refreshSummaries, selectedId]);
 
   const handleCreate = async () => {
     const id =
@@ -470,6 +531,7 @@ export function CanvasView({
               key={activeCanvas.id}
               canvas={activeCanvas}
               onSaved={handleCanvasSaved}
+              onRequestRefresh={() => void refreshActiveCanvas(activeCanvas.id)}
             />
           </div>
         )}
