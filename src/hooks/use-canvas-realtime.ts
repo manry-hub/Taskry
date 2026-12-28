@@ -29,19 +29,22 @@ interface MinimalTaskryRoom {
   updatePresence: (patch: Partial<TaskryPresence>) => void;
 }
 
-let cachedClient: TaskryClient | null = null;
+const cachedClients = new Map<string, TaskryClient>();
 let liveblocksUnavailable = false;
 
-function getLiveblocksClient(): TaskryClient {
-  if (cachedClient) return cachedClient;
+function getLiveblocksClient(shareToken?: string): TaskryClient {
+  const cacheKey = shareToken ?? "__owner__";
+  const existing = cachedClients.get(cacheKey);
+  if (existing) return existing;
 
-  cachedClient = createClient({
+  const client = createClient({
     throttle: POINTER_BROADCAST_THROTTLE_MS,
     authEndpoint: async (room) => {
+      const payload = shareToken ? { room, shareToken } : { room };
       const response = await fetch("/api/liveblocks-auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ room }),
+        body: JSON.stringify(payload),
       });
 
       if (response.status === 503) {
@@ -57,7 +60,8 @@ function getLiveblocksClient(): TaskryClient {
     },
   });
 
-  return cachedClient;
+  cachedClients.set(cacheKey, client);
+  return client;
 }
 
 export interface RemoteCollaboratorEntry {
@@ -70,6 +74,7 @@ export interface RemoteCollaboratorEntry {
 
 interface UseCanvasRealtimeOptions {
   canvasId: string;
+  shareToken?: string;
   onRemoteElements: (elements: readonly Record<string, unknown>[]) => void;
   onRemoteFile: (fileId: string, file: Record<string, unknown>) => void;
   onRemoteSaved: (updatedAt: string) => void;
@@ -86,6 +91,7 @@ interface UseCanvasRealtimeOptions {
  */
 export function useCanvasRealtime({
   canvasId,
+  shareToken,
   onRemoteElements,
   onRemoteFile,
   onRemoteSaved,
@@ -280,7 +286,7 @@ export function useCanvasRealtime({
       if (typeof navigator !== "undefined" && !navigator.onLine) return;
 
       setLiveStatus("connecting");
-      const client = getLiveblocksClient();
+      const client = getLiveblocksClient(shareToken);
       const identity = identityRef.current;
       const roomId = buildCanvasRoomId(canvasId);
 
@@ -373,7 +379,7 @@ export function useCanvasRealtime({
       window.removeEventListener("offline", handleVisibilityOrNetwork);
       disconnectRoom();
     };
-  }, [canvasId]);
+  }, [canvasId, shareToken]);
 
   return {
     liveStatus,

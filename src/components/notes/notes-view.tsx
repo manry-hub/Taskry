@@ -17,6 +17,7 @@ import {
 import { NotesExplorerPane } from "@/components/notes/notes-explorer-pane";
 import { NotesSlashMenu } from "@/components/notes/notes-slash-menu";
 import { NotesTocPanel } from "@/components/notes/notes-toc-panel";
+import { ShareDialog } from "@/components/share/share-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -410,6 +411,11 @@ export function NotesView({
                   </label>
                 ) : null}
 
+                <ShareDialog
+                  resourceType="note"
+                  resourceId={activeNote.id}
+                  resourceTitle={activeNote.title || "Untitled Note"}
+                />
                 <Button
                   type="button"
                   variant={tocOpen ? "secondary" : "ghost"}
