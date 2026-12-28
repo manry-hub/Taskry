@@ -4,6 +4,7 @@ import { useState, type ChangeEvent, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { Download, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { SharedLinksSection } from "@/components/settings/shared-links-section";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -276,7 +277,10 @@ export function SettingsView({
         />
       </section>
 
-      {/* 4. Data */}
+      {/* 4. Shared Links */}
+      <SharedLinksSection />
+
+      {/* 5. Data */}
       <section className="space-y-3 rounded-lg border border-border bg-card p-4">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Data

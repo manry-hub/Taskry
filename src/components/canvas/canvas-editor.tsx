@@ -16,6 +16,7 @@ import {
   Save,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ShareDialog } from "@/components/share/share-dialog";
 import { Button } from "@/components/ui/button";
 import {
   useCanvasRealtime,
@@ -491,17 +492,25 @@ export default function CanvasEditor({
           </span>
         </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={saveNow}
-          disabled={saveState === "saving" || saveState === "saved"}
-          className="h-6 gap-1 px-2 text-[11px]"
-        >
-          <Save className="h-3 w-3" />
-          Save
-        </Button>
+        <div className="flex items-center gap-1">
+          <ShareDialog
+            resourceType="canvas"
+            resourceId={canvas.id}
+            resourceTitle={canvas.title}
+            compact
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={saveNow}
+            disabled={saveState === "saving" || saveState === "saved"}
+            className="h-6 gap-1 px-2 text-[11px]"
+          >
+            <Save className="h-3 w-3" />
+            Save
+          </Button>
+        </div>
       </div>
 
       {/* Excalidraw Canvas Surface */}
