@@ -81,6 +81,17 @@ export function CanvasView({
   const [searchQuery, setSearchQuery] = useState("");
   const [mobilePane, setMobilePane] = useState<"list" | "editor">("list");
   const [titleDraft, setTitleDraft] = useState("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const effectiveFullscreen = isFullscreen && Boolean(activeCanvas);
+
+  useEffect(() => {
+    if (!effectiveFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [effectiveFullscreen]);
 
   const filteredSummaries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -327,6 +338,7 @@ export function CanvasView({
       setSelectedId(nextId);
       setActiveCanvas(null);
       setTitleDraft("");
+      setIsFullscreen(false);
       setMobilePane("list");
     }
     await deleteCachedCanvas(id);
@@ -458,9 +470,14 @@ export function CanvasView({
 
       {/* Main Excalidraw Pane */}
       <section
+        aria-label={effectiveFullscreen ? "Fullscreen canvas" : "Canvas editor"}
         className={cn(
-          "min-h-0 min-w-0 flex-1 flex-col lg:flex",
-          mobilePane === "list" ? "hidden" : "flex",
+          effectiveFullscreen
+            ? "fixed inset-0 z-[45] flex h-dvh w-screen flex-col bg-background"
+            : cn(
+                "min-h-0 min-w-0 flex-1 flex-col lg:flex",
+                mobilePane === "list" ? "hidden" : "flex",
+              ),
         )}
       >
         {!activeCanvas ? (
@@ -489,17 +506,19 @@ export function CanvasView({
         ) : (
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border px-2.5 sm:px-4">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-label="Back to canvas list"
-                onClick={() => setMobilePane("list")}
-                className="h-7 shrink-0 px-1.5 lg:hidden"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                <span className="text-xs">Canvases</span>
-              </Button>
+              {!effectiveFullscreen ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Back to canvas list"
+                  onClick={() => setMobilePane("list")}
+                  className="h-7 shrink-0 px-1.5 lg:hidden"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span className="text-xs">Canvases</span>
+                </Button>
+              ) : null}
 
               <Input
                 value={titleDraft}
@@ -530,6 +549,8 @@ export function CanvasView({
             <CanvasEditor
               key={activeCanvas.id}
               canvas={activeCanvas}
+              isFullscreen={effectiveFullscreen}
+              onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
               onSaved={handleCanvasSaved}
               onRequestRefresh={() => void refreshActiveCanvas(activeCanvas.id)}
             />

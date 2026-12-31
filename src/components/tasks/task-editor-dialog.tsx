@@ -111,6 +111,10 @@ function TaskEditorDialogInner({
     const trimmed = newSubtaskTitle.trim();
     if (!trimmed) return;
     const nowIso = new Date().toISOString();
+    const maxPos = subtasks.reduce(
+      (max, item) => Math.max(max, item.position),
+      -1,
+    );
     const next: Subtask = {
       id:
         typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -118,7 +122,7 @@ function TaskEditorDialogInner({
           : `sub-${Date.now()}`,
       title: trimmed,
       completed: false,
-      position: subtasks.length,
+      position: maxPos + 1,
       createdAt: nowIso,
       updatedAt: nowIso,
     };
@@ -137,8 +141,31 @@ function TaskEditorDialogInner({
     );
   };
 
+  const handleEditSubtask = (subId: string, nextTitle: string) => {
+    const trimmed = nextTitle.trim();
+    if (!trimmed) return;
+    const nowIso = new Date().toISOString();
+    setSubtasks((prev) =>
+      prev.map((sub) =>
+        sub.id === subId && sub.title !== trimmed
+          ? { ...sub, title: trimmed, updatedAt: nowIso }
+          : sub,
+      ),
+    );
+  };
+
+  const handleReorderSubtasks = (nextSubtasks: Subtask[]) => {
+    setSubtasks(nextSubtasks);
+  };
+
   const handleDeleteSubtask = (subId: string) => {
-    setSubtasks((prev) => prev.filter((sub) => sub.id !== subId));
+    setSubtasks((prev) =>
+      prev
+        .filter((sub) => sub.id !== subId)
+        .map((sub, index) =>
+          sub.position === index ? sub : { ...sub, position: index },
+        ),
+    );
   };
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -370,6 +397,8 @@ function TaskEditorDialogInner({
           onNewSubtaskTitleChange={setNewSubtaskTitle}
           onAddSubtask={handleAddSubtask}
           onToggleSubtask={handleToggleSubtask}
+          onEditSubtask={handleEditSubtask}
+          onReorderSubtasks={handleReorderSubtasks}
           onDeleteSubtask={handleDeleteSubtask}
         />
 
