@@ -1,13 +1,20 @@
 "use client";
 
-import { useState, type ChangeEvent, type ReactNode } from "react";
+import {
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 import { useTheme } from "next-themes";
-import { Download, Trash2, Upload } from "lucide-react";
+import { Bell, Download, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { SharedLinksSection } from "@/components/settings/shared-links-section";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { showBrowserNotification } from "@/hooks/use-task-notifications";
 import { getTodayIsoDate } from "@/lib/utils/dates";
 import { taskryDocumentSchema } from "@/lib/validations/taskry";
 import type { TaskryDocument, TaskrySettings } from "@/types/taskry";
@@ -61,6 +68,60 @@ export function SettingsView({
   );
   const [importError, setImportError] = useState<string | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [permissionOverride, setPermissionOverride] = useState<
+    NotificationPermission | "unsupported" | null
+  >(null);
+  const detectedPermission = useSyncExternalStore<
+    NotificationPermission | "unsupported"
+  >(
+    () => () => {},
+    () =>
+      typeof Notification === "undefined"
+        ? "unsupported"
+        : Notification.permission,
+    () => "default",
+  );
+  const notificationPermission = permissionOverride ?? detectedPermission;
+
+  const handleRequestNotifications = async () => {
+    if (typeof window === "undefined" || typeof Notification === "undefined") {
+      setPermissionOverride("unsupported");
+      toast.error("Browser notifications are not supported on this device.");
+      return;
+    }
+    const result = await Notification.requestPermission();
+    setPermissionOverride(result);
+    if (result === "granted") {
+      toast.success("Browser notifications enabled.");
+      void showBrowserNotification(
+        "Taskry notifications enabled",
+        "You will be notified for deadlines and your daily task summary.",
+        "taskry-permission-ok",
+      );
+    } else if (result === "denied") {
+      toast.error(
+        "Notifications blocked. Enable them in your browser site settings.",
+      );
+    }
+  };
+
+  const handleTestNotification = async () => {
+    const shown = await showBrowserNotification(
+      "Taskry test notification",
+      "Deadline and morning summary notifications are ready.",
+      "taskry-test",
+    );
+    if (shown) {
+      toast.success("Test notification sent.");
+    } else {
+      toast.info("In-app notification ready", {
+        description:
+          notificationPermission === "granted"
+            ? "Could not display system notification."
+            : "Enable browser notifications above to receive system alerts.",
+      });
+    }
+  };
 
   const settings = document.settings;
   const isDarkTheme =
@@ -277,10 +338,126 @@ export function SettingsView({
         />
       </section>
 
-      {/* 4. Shared Links */}
+      {/* 4. Notifications */}
+      <section className="divide-y divide-border rounded-lg border border-border bg-card px-4 py-2">
+        <h3 className="py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Notifications
+        </h3>
+        <SettingRow
+          htmlFor="setting-notifications-enabled"
+          label="Deadline & overdue alerts"
+          description="Notify when a task deadline is approaching or has passed."
+          control={
+            <Switch
+              id="setting-notifications-enabled"
+              checked={settings.notificationsEnabled}
+              onCheckedChange={(checked) =>
+                onUpdateSettings({ notificationsEnabled: checked })
+              }
+            />
+          }
+        />
+        <SettingRow
+          htmlFor="setting-reminder-lead"
+          label="Remind before deadline"
+          description="How early to warn before a scheduled task time."
+          control={
+            <select
+              id="setting-reminder-lead"
+              value={String(settings.deadlineReminderMinutes)}
+              disabled={!settings.notificationsEnabled}
+              onChange={(e) =>
+                onUpdateSettings({
+                  deadlineReminderMinutes: Number.parseInt(e.target.value, 10),
+                })
+              }
+              className="h-8 rounded-md border border-input bg-background px-2.5 text-sm disabled:opacity-50"
+            >
+              <option value="5">5 minutes</option>
+              <option value="10">10 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+              <option value="120">2 hours</option>
+            </select>
+          }
+        />
+        <SettingRow
+          htmlFor="setting-daily-digest"
+          label="Daily morning summary"
+          description="Summarize today's tasks once a day at your chosen time."
+          control={
+            <Switch
+              id="setting-daily-digest"
+              checked={settings.dailyDigestEnabled}
+              onCheckedChange={(checked) =>
+                onUpdateSettings({ dailyDigestEnabled: checked })
+              }
+            />
+          }
+        />
+        <SettingRow
+          htmlFor="setting-daily-digest-time"
+          label="Daily summary time"
+          description="Local time for the daily task summary notification."
+          control={
+            <Input
+              id="setting-daily-digest-time"
+              type="time"
+              disabled={!settings.dailyDigestEnabled}
+              value={settings.dailyDigestTime}
+              onChange={(e) => {
+                if (/^([01]\d|2[0-3]):[0-5]\d$/.test(e.target.value)) {
+                  onUpdateSettings({ dailyDigestTime: e.target.value });
+                }
+              }}
+              className="h-8 w-28 text-xs scheme-light dark:scheme-dark"
+            />
+          }
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-foreground">
+              Browser permission:{" "}
+              <span className="font-normal text-muted-foreground capitalize">
+                {notificationPermission === "default"
+                  ? "not enabled"
+                  : notificationPermission}
+              </span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Alerts fire while Taskry is open or upon reopening after the
+              scheduled time.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {notificationPermission !== "granted" &&
+            notificationPermission !== "unsupported" ? (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void handleRequestNotifications()}
+              >
+                <Bell className="h-3.5 w-3.5" />
+                Enable notifications
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void handleTestNotification()}
+            >
+              Test
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Shared Links */}
       <SharedLinksSection />
 
-      {/* 5. Data */}
+      {/* 6. Data */}
       <section className="space-y-3 rounded-lg border border-border bg-card p-4">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Data

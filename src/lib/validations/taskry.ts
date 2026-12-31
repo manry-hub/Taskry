@@ -104,6 +104,10 @@ export const taskrySettingsSchema = z.object({
   pomodoroFocusMinutes: z.number().int().min(1).max(180).default(25),
   pomodoroBreakMinutes: z.number().int().min(1).max(60).default(5),
   pomodoroPlayMusic: z.boolean().default(true),
+  notificationsEnabled: z.boolean().default(true),
+  deadlineReminderMinutes: z.number().int().min(5).max(180).default(30),
+  dailyDigestEnabled: z.boolean().default(true),
+  dailyDigestTime: z.string().regex(timeRegex).default("07:00"),
 });
 
 export const noteSchema = z.object({
@@ -286,6 +290,10 @@ export function createEmptyTaskryDocument(
       pomodoroFocusMinutes: 25,
       pomodoroBreakMinutes: 5,
       pomodoroPlayMusic: true,
+      notificationsEnabled: true,
+      deadlineReminderMinutes: 30,
+      dailyDigestEnabled: true,
+      dailyDigestTime: "07:00",
     },
     lists: [],
     tasks: [],

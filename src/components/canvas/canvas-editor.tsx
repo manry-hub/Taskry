@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Loader2,
+  Maximize2,
+  Minimize2,
   Save,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -39,6 +41,8 @@ type SaveState = "saved" | "dirty" | "saving" | "error";
 
 interface CanvasEditorProps {
   canvas: CanvasRecord;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   onSaved: (updated: CanvasRecord) => void;
   onRequestRefresh?: () => void;
 }
@@ -50,6 +54,8 @@ interface CanvasEditorProps {
  */
 export default function CanvasEditor({
   canvas,
+  isFullscreen = false,
+  onToggleFullscreen,
   onSaved,
   onRequestRefresh,
 }: CanvasEditorProps) {
@@ -418,6 +424,15 @@ export default function CanvasEditor({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [saveState]);
 
+  // Recalculate Excalidraw bounding rect and pointer offsets when fullscreen toggles.
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      excalidrawApiRef.current?.refresh?.();
+      window.dispatchEvent(new Event("resize"));
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isFullscreen]);
+
   // Flush pending debounced autosave on unmount / canvas switch.
   useEffect(() => {
     return () => {
@@ -510,6 +525,30 @@ export default function CanvasEditor({
             <Save className="h-3 w-3" />
             Save
           </Button>
+          {onToggleFullscreen ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onToggleFullscreen}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              aria-pressed={isFullscreen}
+              title={isFullscreen ? "Exit fullscreen" : "Fullscreen canvas"}
+              className="h-6 gap-1 px-2 text-[11px]"
+            >
+              {isFullscreen ? (
+                <>
+                  <Minimize2 className="h-3 w-3" />
+                  <span className="hidden sm:inline">Exit</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="h-3 w-3" />
+                  <span className="hidden sm:inline">Fullscreen</span>
+                </>
+              )}
+            </Button>
+          ) : null}
         </div>
       </div>
 

@@ -184,11 +184,19 @@ export function buildTaskUpdateActivities(
     const oldSub = prevSubtasks.get(sub.id);
     if (!oldSub) {
       push("subtask_added", `Added subtask "${truncateText(sub.title)}"`);
-    } else if (oldSub.completed !== sub.completed) {
-      push(
-        sub.completed ? "subtask_completed" : "subtask_reopened",
-        `${sub.completed ? "Completed" : "Reopened"} subtask "${truncateText(sub.title)}"`,
-      );
+    } else {
+      if (oldSub.title !== sub.title) {
+        push(
+          "updated",
+          `Renamed subtask "${truncateText(oldSub.title)}" → "${truncateText(sub.title)}"`,
+        );
+      }
+      if (oldSub.completed !== sub.completed) {
+        push(
+          sub.completed ? "subtask_completed" : "subtask_reopened",
+          `${sub.completed ? "Completed" : "Reopened"} subtask "${truncateText(sub.title)}"`,
+        );
+      }
     }
   }
 
@@ -196,6 +204,21 @@ export function buildTaskUpdateActivities(
     if (!nextSubtasks.has(oldSub.id)) {
       push("subtask_deleted", `Deleted subtask "${truncateText(oldSub.title)}"`);
     }
+  }
+
+  const commonPrevOrder = previous.subtasks
+    .filter((s) => nextSubtasks.has(s.id))
+    .sort((a, b) => a.position - b.position)
+    .map((s) => s.id);
+  const commonNextOrder = next.subtasks
+    .filter((s) => prevSubtasks.has(s.id))
+    .sort((a, b) => a.position - b.position)
+    .map((s) => s.id);
+  if (
+    commonPrevOrder.length > 1 &&
+    commonPrevOrder.some((id, idx) => id !== commonNextOrder[idx])
+  ) {
+    push("updated", "Reordered subtasks");
   }
 
   return entries;
