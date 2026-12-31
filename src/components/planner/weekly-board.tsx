@@ -63,12 +63,31 @@ const weekFirstCollisionDetection: CollisionDetection = (args) => {
   return closestCorners(args);
 };
 
+function useIsDesktopBoard(): boolean {
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  return isDesktop;
+}
+
 function WeekEdgeDropZone({
   direction,
   active,
+  variant = "edge",
 }: {
   direction: "prev" | "next";
   active: boolean;
+  variant?: "edge" | "bar";
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `week:${direction}`,
@@ -77,18 +96,38 @@ function WeekEdgeDropZone({
   const Icon = isPrev ? ChevronLeft : ChevronRight;
   const label = isPrev ? "Prev week" : "Next week";
 
+  if (variant === "bar") {
+    return (
+      <div
+        ref={setNodeRef}
+        aria-hidden={!active}
+        aria-label={`Drop to move task to ${isPrev ? "previous" : "next"} week`}
+        className={cn(
+          "flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-3 text-xs font-medium shadow-lg transition-all duration-150",
+          isOver
+            ? "scale-[1.02] border-primary bg-primary text-primary-foreground"
+            : "border-primary/50 bg-popover/95 text-foreground backdrop-blur-xs",
+        )}
+      >
+        {isPrev ? <Icon className="h-4 w-4 shrink-0" /> : null}
+        <span>{label}</span>
+        {!isPrev ? <Icon className="h-4 w-4 shrink-0" /> : null}
+      </div>
+    );
+  }
+
   return (
     <div
       ref={setNodeRef}
       aria-hidden={!active}
       aria-label={`Drop to move task to ${isPrev ? "previous" : "next"} week`}
       className={cn(
-        "absolute inset-y-0 z-40 flex w-16 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed text-center transition-all duration-150 md:w-20",
-        isPrev ? "left-0" : "right-0",
+        "absolute inset-y-0 z-40 flex w-14 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed text-center transition-all duration-150",
+        isPrev ? "-left-3" : "-right-3",
         active
           ? isOver
             ? "border-primary bg-primary/20 text-primary opacity-100 shadow-md"
-            : "border-primary/40 bg-background/90 text-muted-foreground opacity-100 backdrop-blur-xs"
+            : "border-primary/40 bg-background/85 text-muted-foreground opacity-100 backdrop-blur-xs"
           : "pointer-events-none border-transparent opacity-0",
       )}
     >
@@ -240,6 +279,7 @@ export function WeeklyBoard({
   onShiftWeek,
 }: WeeklyBoardProps) {
   const todayIso = getTodayIsoDate();
+  const isDesktop = useIsDesktopBoard();
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [overWeekZone, setOverWeekZone] = useState<"prev" | "next" | null>(
     null,
@@ -364,10 +404,18 @@ export function WeeklyBoard({
       onDragEnd={handleDragEnd}
     >
       <div className="relative">
-        {onShiftWeek ? (
+        {onShiftWeek && isDesktop ? (
           <>
-            <WeekEdgeDropZone direction="prev" active={Boolean(activeTaskId)} />
-            <WeekEdgeDropZone direction="next" active={Boolean(activeTaskId)} />
+            <WeekEdgeDropZone
+              direction="prev"
+              active={Boolean(activeTaskId)}
+              variant="edge"
+            />
+            <WeekEdgeDropZone
+              direction="next"
+              active={Boolean(activeTaskId)}
+              variant="edge"
+            />
           </>
         ) : null}
         <div
@@ -400,10 +448,32 @@ export function WeeklyBoard({
             );
           })}
         </div>
+        {onShiftWeek && !isDesktop ? (
+          <div
+            aria-hidden={!activeTaskId}
+            className={cn(
+              "fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-2 transition-all duration-150",
+              activeTaskId
+                ? "translate-y-0 opacity-100"
+                : "pointer-events-none translate-y-3 opacity-0",
+            )}
+          >
+            <WeekEdgeDropZone
+              direction="prev"
+              active={Boolean(activeTaskId)}
+              variant="bar"
+            />
+            <WeekEdgeDropZone
+              direction="next"
+              active={Boolean(activeTaskId)}
+              variant="bar"
+            />
+          </div>
+        ) : null}
       </div>
-      <DragOverlay>
+      <DragOverlay zIndex={60}>
         {activeTask ? (
-          <div className="rotate-1 opacity-95 shadow-lg">
+          <div className="pointer-events-none rotate-1 rounded-md bg-card shadow-xl ring-1 ring-border">
             <TaskCard
               task={activeTask}
               sortable={false}

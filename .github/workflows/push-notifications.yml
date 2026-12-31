@@ -1,0 +1,47 @@
+name: Push Notifications Dispatcher
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch-notifications:
+    name: Dispatch Due Web Push Alerts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Call notifications cron endpoint
+        env:
+          APP_URL: ${{ vars.TASKRY_APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          KEEPALIVE_SECRET: ${{ secrets.KEEPALIVE_SECRET }}
+        run: |
+          if [ -z "${APP_URL}" ]; then
+            echo "Error: Repository variable TASKRY_APP_URL is not set."
+            exit 1
+          fi
+
+          AUTH_SECRET="${CRON_SECRET:-${KEEPALIVE_SECRET}}"
+          BASE_URL="${APP_URL%/}"
+          ENDPOINT="${BASE_URL}/api/cron/notifications"
+
+          CURL_ARGS=(
+            --silent
+            --show-error
+            --fail-with-body
+            --max-time 30
+            -X POST
+            -H "Accept: application/json"
+            -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          )
+
+          if [ -n "${AUTH_SECRET}" ]; then
+            CURL_ARGS+=(-H "Authorization: Bearer ${AUTH_SECRET}")
+          fi
+
+          curl "${CURL_ARGS[@]}" "${ENDPOINT}"
+          echo ""

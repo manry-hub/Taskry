@@ -28,6 +28,7 @@ import { QuizView } from "@/components/quiz/quiz-view";
 import { SettingsView } from "@/components/settings/settings-view";
 import { TaskEditorDialog } from "@/components/tasks/task-editor-dialog";
 import { Button } from "@/components/ui/button";
+import { useTaskNotifications } from "@/hooks/use-task-notifications";
 import { useTaskry, type WorkspaceView } from "@/hooks/use-taskry";
 import { cn } from "@/lib/utils";
 import {
@@ -113,6 +114,12 @@ export function TaskryWorkspace({
   const [statsFilter, setStatsFilter] = useState<TaskStatsFilter | null>(null);
 
   const todayIso = getTodayIsoDate();
+
+  useTaskNotifications({
+    tasks: document.tasks,
+    settings: document.settings,
+    ready: syncStatus !== "loading",
+  });
   const weekDays = useMemo(
     () => getWeekDays(weekAnchor, document.settings.weekStartsOn),
     [weekAnchor, document.settings.weekStartsOn],

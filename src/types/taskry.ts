@@ -114,6 +114,10 @@ export interface TaskrySettings {
   pomodoroFocusMinutes: number;
   pomodoroBreakMinutes: number;
   pomodoroPlayMusic: boolean;
+  notificationsEnabled: boolean;
+  deadlineReminderMinutes: number;
+  dailyDigestEnabled: boolean;
+  dailyDigestTime: string;
 }
 
 export interface TaskryMetadata {
