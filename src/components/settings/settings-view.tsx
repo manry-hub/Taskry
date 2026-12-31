@@ -9,6 +9,7 @@ import {
 import { useTheme } from "next-themes";
 import { Bell, Download, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { PushNotificationsRow } from "@/components/settings/push-notifications-row";
 import { SharedLinksSection } from "@/components/settings/shared-links-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -452,6 +453,7 @@ export function SettingsView({
             </Button>
           </div>
         </div>
+        <PushNotificationsRow />
       </section>
 
       {/* 5. Shared Links */}

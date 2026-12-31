@@ -233,6 +233,55 @@ export function evaluateDailyDigestNotification(
   };
 }
 
+/** Returns true when `tz` is a recognized IANA timezone string. */
+export function isValidTimeZone(tz: string | null | undefined): boolean {
+  if (!tz || typeof tz !== "string" || tz.length > 64) return false;
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Converts a UTC instant into a wall-clock Date whose local getters
+ * (`getFullYear`, `getMonth`, `getDate`, `getHours`, `getMinutes`) match the
+ * given IANA timezone. Enables reusing client alert evaluators on UTC servers.
+ */
+export function toTimeZoneWallClockDate(
+  utcNow: Date,
+  timeZone: string = "UTC",
+): Date {
+  const safeTz = isValidTimeZone(timeZone) ? timeZone : "UTC";
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: safeTz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(utcNow);
+
+  const read = (type: Intl.DateTimeFormatPartTypes, fallback = 0): number => {
+    const raw = parts.find((p) => p.type === type)?.value;
+    const num = Number.parseInt(raw ?? "", 10);
+    return Number.isNaN(num) ? fallback : num;
+  };
+
+  return new Date(
+    read("year", utcNow.getUTCFullYear()),
+    read("month", utcNow.getUTCMonth() + 1) - 1,
+    read("day", utcNow.getUTCDate()),
+    read("hour", utcNow.getUTCHours()),
+    read("minute", utcNow.getUTCMinutes()),
+    read("second", utcNow.getUTCSeconds()),
+    0,
+  );
+}
+
 /** Returns milliseconds until the next local occurrence of `digestTime` (HH:mm). */
 export function computeMsUntilNextDigest(
   now: Date,

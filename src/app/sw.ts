@@ -31,6 +31,36 @@ const serwist = new Serwist({
 
 serwist.addEventListeners();
 
+self.addEventListener("push", (event) => {
+  let payload: {
+    title?: string;
+    body?: string;
+    tag?: string;
+    url?: string;
+  } = {};
+
+  if (event.data) {
+    try {
+      payload = event.data.json() as typeof payload;
+    } catch {
+      payload = { body: event.data.text() };
+    }
+  }
+
+  const title = payload.title?.trim() || "Taskry reminder";
+  const body = payload.body?.trim() || "You have a scheduled task notification.";
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: payload.tag || "taskry-push",
+      data: { url: payload.url || "/" },
+    }),
+  );
+});
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const targetUrl =
